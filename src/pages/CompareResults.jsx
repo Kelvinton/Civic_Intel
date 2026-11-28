@@ -323,7 +323,14 @@ function exportComparison(comparison, format, records = null) {
 
 
 // Comparison results table
-function ChartPlaceholder({result, loading, error, selectedStates = [], unit = "",}) {
+function ChartPlaceholder({
+  result,
+  loading,
+  error,
+  selectedStates = [],
+  unit = "",
+  chartScrollRef,
+}) {
   if (loading) {
     return (
       <div className="bg-white p-6 text-center">
@@ -430,7 +437,7 @@ function ChartPlaceholder({result, loading, error, selectedStates = [], unit = "
       ) : (
         <>
           {/* Grouped comparison graph */}
-          <div className="mt-5 w-full max-w-3xl">
+          <div ref={chartScrollRef} className="mt-5 w-full max-w-3xl">
             <ResponsiveContainer
               width="100%"
               height={Math.max(360, selectedStates.length * 55)}
@@ -852,13 +859,6 @@ function AnalysisBrief({ comparison, result, resultsLoading }) {
           Analysis Brief
         </span>
 
-        <span className="text-[10px] text-slate-500">
-          {resultsLoading
-            ? "Loading data"
-            : result
-              ? "API response received"
-              : "Awaiting data"}
-        </span>
       </div>
 
       <h2 className="mt-2 text-lg font-bold leading-snug text-slate-900">
@@ -1020,6 +1020,7 @@ function CompareResults() {
   const [showExportMenu, setShowExportMenu] = useState(false);
   const [savingComparison, setSavingComparison] = useState(false);
   const shareContentRef = useRef(null);
+  const chartScrollRef = useRef(null);
   const [sharing, setSharing] = useState(false);
 
   // Automatically clear notifications after 2 seconds.
@@ -1074,9 +1075,6 @@ function CompareResults() {
 
         // Request each selected year separately.
         if (comparison.selectedYears?.length > 0) {
-          
-         
-
           responses = await Promise.all(
             comparison.selectedYears.map((year) =>
               getComparison({
@@ -1277,15 +1275,58 @@ function CompareResults() {
     try {
       setSharing(true);
 
-      const imageUrl = await toPng(shareContentRef.current, {
-        pixelRatio: 2,
-        backgroundColor: "#E7ECEF",
-        filter: (node) =>
-          !(
-            node instanceof HTMLElement &&
-            node.dataset.shareExclude === "true"
-          ),
-      });
+      const reportElement = shareContentRef.current;
+      const chartElement = chartScrollRef.current;
+
+      const originalReportStyles = {
+        width: reportElement.style.width,
+        maxWidth: reportElement.style.maxWidth,
+        gridTemplateColumns: reportElement.style.gridTemplateColumns,
+      };
+
+      const originalChartStyles = {
+        width: chartElement?.style.width || "",
+        maxWidth: chartElement?.style.maxWidth || "",
+      };
+
+      const captureWidth = Math.max(
+        1100,
+        comparison.selectedStates.length * 52
+      );
+
+      reportElement.style.width = `${captureWidth}px`;
+      reportElement.style.maxWidth = "none";
+      reportElement.style.gridTemplateColumns =
+        "minmax(0, 2.1fr) minmax(300px, 0.9fr)";
+
+      if (chartElement) {
+        chartElement.style.width = "100%";
+        chartElement.style.maxWidth = "none";
+      }
+
+      let imageUrl;
+
+      try {
+        imageUrl = await toPng(reportElement, {
+          pixelRatio: 2,
+          backgroundColor: "#E7ECEF",
+          filter: (node) =>
+            !(
+              node instanceof HTMLElement &&
+              node.dataset.shareExclude === "true"
+            ),
+        });
+      } finally {
+        reportElement.style.width = originalReportStyles.width;
+        reportElement.style.maxWidth = originalReportStyles.maxWidth;
+        reportElement.style.gridTemplateColumns =
+          originalReportStyles.gridTemplateColumns;
+
+        if (chartElement) {
+          chartElement.style.width = originalChartStyles.width;
+          chartElement.style.maxWidth = originalChartStyles.maxWidth;
+        }
+      }
 
       const reportImage = new Image();
       reportImage.src = imageUrl;
@@ -1377,11 +1418,7 @@ function CompareResults() {
   };
 
 
-
-  // --------------------------------------------------
   // Save comparison to the user's account
-  // --------------------------------------------------
-
   const handleSave = async () => {
     setNotice("");
 
@@ -1470,9 +1507,6 @@ function CompareResults() {
           >
             {/* Main results column */}
             <div className="min-w-0 space-y-5">
-              {/* NEW: Average chart and table */}
-             
-
               {/* Existing year-by-year results */}
               <div className="overflow-hidden bg-white shadow-sm">
                 <ChartPlaceholder
@@ -1481,6 +1515,7 @@ function CompareResults() {
                   error={resultsError}
                   selectedStates={comparison.selectedStates}
                   unit={comparison.unit || result?.indicator?.unit || ""}
+                  chartScrollRef={chartScrollRef}
                 />
 
                 <div className="p-4 pt-0 sm:p-5 sm:pt-0">
