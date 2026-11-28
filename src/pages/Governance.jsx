@@ -105,6 +105,7 @@ function Governance() {
   const { isLoggedIn } = useAuth();
   const motionSettings = useMotionSettings();
   const shareContentRef = useRef(null);
+  const chartScrollRef = useRef(null);
 
   const stateDropdownRef = useRef(null);
   const yearDropdownRef = useRef(null);
@@ -731,16 +732,48 @@ function Governance() {
   const handleShare = async () => {
     if (!shareContentRef.current || sharing) return;
 
+    const reportElement = shareContentRef.current;
+    const chartElement = chartScrollRef.current;
+
+    const originalStyles = {
+      width: reportElement.style.width,
+      maxWidth: reportElement.style.maxWidth,
+      gridTemplateColumns: reportElement.style.gridTemplateColumns,
+      chartOverflowX: chartElement?.style.overflowX,
+    };
+
     try {
       setSharing(true);
       setShareNotice("");
       setShareNoticeType("");
 
-      const image = await toPng(shareContentRef.current, {
+      const captureWidth = Math.max(1100, chartRows.length * 52);
+
+      reportElement.style.width = `${captureWidth}px`;
+      reportElement.style.maxWidth = "none";
+      reportElement.style.gridTemplateColumns =
+        "minmax(0, 2.1fr) minmax(300px, 0.9fr)";
+
+      if (chartElement) {
+        chartElement.style.overflowX = "visible";
+      }
+
+      const image = await toPng(reportElement, {
         cacheBust: true,
         pixelRatio: 2,
         backgroundColor: "#082C40",
+        filter: (node) =>
+          !(node instanceof HTMLElement && node.dataset.shareExclude === "true"),
       });
+
+      reportElement.style.width = originalStyles.width;
+      reportElement.style.maxWidth = originalStyles.maxWidth;
+      reportElement.style.gridTemplateColumns =
+        originalStyles.gridTemplateColumns;
+
+      if (chartElement) {
+        chartElement.style.overflowX = originalStyles.chartOverflowX;
+      }
 
       const response = await fetch(image);
       const blob = await response.blob();
@@ -778,11 +811,19 @@ function Governance() {
     } catch (error) {
       if (error.name !== "AbortError") {
         console.error("Unable to share Governance report:", error);
-
         setShareNotice("Unable to share the Governance report.");
         setShareNoticeType("error");
       }
     } finally {
+      reportElement.style.width = originalStyles.width;
+      reportElement.style.maxWidth = originalStyles.maxWidth;
+      reportElement.style.gridTemplateColumns =
+        originalStyles.gridTemplateColumns;
+
+      if (chartElement) {
+        chartElement.style.overflowX = originalStyles.chartOverflowX;
+      }
+
       setSharing(false);
     }
   };
@@ -1278,6 +1319,7 @@ function Governance() {
             <div
               ref={shareContentRef}
               className="grid items-start gap-8 lg:grid-cols-[minmax(0,2.1fr)_minmax(300px,0.9fr)]"
+              style={{ width: "100%" }}
             >
 
               {/* CHART PANEL */}
@@ -1317,7 +1359,7 @@ function Governance() {
                       No Governance records match your selected filters.
                     </div>
                   ) : (
-                    <div className="overflow-x-auto">
+                    <div ref={chartScrollRef} className="overflow-x-auto">
                       <div
                         style={{
                           minWidth: `${Math.max(chartRows.length * 65, 700)}px`,
