@@ -82,7 +82,7 @@ function AuthInput({
           aria-invalid={Boolean(error)}
           aria-describedby={error ? `${name}-error` : undefined}
           className={`w-full rounded-full border bg-transparent px-4 py-3
-            text-sm text-gray-800 outline-none transition-all duration-200
+            text-base text-gray-800 outline-none transition-all duration-200
             placeholder:text-gray-500 focus:border-[#1F7A3F]
             focus:ring-2 focus:ring-[#1F7A3F]/15
             ${showPasswordToggle ? "pr-12" : ""}
