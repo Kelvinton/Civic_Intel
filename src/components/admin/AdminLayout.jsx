@@ -11,7 +11,7 @@ function AdminLayout() {
       <AdminSidebar />
 
       {/* Main area */}
-      <div className="min-h-screen pl-[258px]">
+      <div className="min-h-screen pl-64.5">
         {/* Header */}
         <AdminHeader />
 

@@ -1,7 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { apiRequest } from "../../api/api.js";
+import { apiRequest, setResearchedSpotlight } from "../../api/api.js";
 
 function AdminDashboard() {
   const [stats, setStats] = useState({
@@ -15,6 +15,16 @@ function AdminDashboard() {
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [spotlightStates, setSpotlightStates] = useState([]);
+  const [spotlightForm, setSpotlightForm] = useState({
+    state: "",
+    headline: "",
+    summary: "",
+    label: "State Under Spotlight",
+    released_on: "",
+  });
+  const [spotlightLoading, setSpotlightLoading] = useState(false);
+  const [spotlightSaving, setSpotlightSaving] = useState(false);
 
   useEffect(() => {
     let isMounted = true;
@@ -67,6 +77,83 @@ function AdminDashboard() {
       isMounted = false;
     };
   }, []);
+
+  useEffect(() => {
+    async function loadSpotlightStates() {
+      setSpotlightLoading(true);
+
+      try {
+        const data = await apiRequest("/state-spotlight/researched");
+        console.log("Researched spotlight states:", data);
+        setSpotlightStates(Array.isArray(data) ? data : []);
+      } catch (error) {
+        console.error("Failed to load researched spotlight states:", error);
+      } finally {
+        setSpotlightLoading(false);
+      }
+    }
+
+    loadSpotlightStates();
+  }, []);
+
+  function handleSpotlightStateChange(state) {
+    const existingSpotlight = spotlightStates.find(
+      (item) => item.state === state
+    );
+
+    setSpotlightForm({
+      state,
+      headline: existingSpotlight?.headline || "",
+      summary: existingSpotlight?.summary || "",
+      label: existingSpotlight?.label || "State Under Spotlight",
+      released_on: existingSpotlight?.released_on || "",
+    });
+  }
+
+  async function handleSaveSpotlight() {
+    if (!spotlightForm.state) {
+      alert("Please select a state.");
+      return;
+    }
+
+    if (
+      !spotlightForm.headline.trim() ||
+      !spotlightForm.summary.trim() ||
+      !spotlightForm.released_on
+    ) {
+      alert("Please complete the headline, summary, and release date.");
+      return;
+    }
+
+    setSpotlightSaving(true);
+
+    try {
+      const { state, ...payload } = spotlightForm;
+
+      const savedSpotlight = await setResearchedSpotlight(
+        state,
+        payload
+      );
+
+      setSpotlightStates((previous) => {
+        const exists = previous.some((item) => item.state === state);
+
+        if (exists) {
+          return previous.map((item) =>
+            item.state === state ? savedSpotlight : item
+          );
+        }
+
+        return [...previous, savedSpotlight];
+      });
+
+      alert(`${state} spotlight saved successfully.`);
+    } catch (error) {
+      alert(error.message || "Unable to save the spotlight.");
+    } finally {
+      setSpotlightSaving(false);
+    }
+  }
 
   const handleExport = () => {
   const escapeCSV = (value) =>
@@ -140,7 +227,7 @@ function AdminDashboard() {
 
         <div className="flex flex-wrap items-center gap-3">
           <Link
-            to="/admin/data"
+            to="/admin-preview/upload"
             className="rounded-full bg-[#1F7A3F] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#176332]"
           >
             + Add Project
@@ -172,13 +259,13 @@ function AdminDashboard() {
         <div>
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-4">
             <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
-              <div className="min-h-[65px] p-4">
+              <div className="min-h-16.25 p-4">
                 <p className="text-sm font-medium text-[#0B3C5D]">
                   Total Published Datasets
                 </p>
               </div>
 
-              <div className="flex min-h-[95px] items-center justify-between bg-[#0B3C5D] p-4">
+              <div className="flex min-h-23.75 items-center justify-between bg-[#0B3C5D] p-4">
                 <div>
                   <h2 className="text-2xl font-bold text-white">
                     {stats.publishedDatasets.toLocaleString()}
@@ -196,13 +283,13 @@ function AdminDashboard() {
             </div>
 
             <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
-              <div className="min-h-[65px] p-4">
+              <div className="min-h-16.25 p-4">
                 <p className="text-sm font-medium text-[#0B3C5D]">
                   Data Conflicts
                 </p>
               </div>
 
-              <div className="flex min-h-[95px] items-center justify-between bg-[#0B3C5D] p-4">
+              <div className="flex min-h-23.75  items-center justify-between bg-[#0B3C5D] p-4">
                 <div>
                   <h2 className="text-2xl font-bold text-white">
                     {stats.pendingQA.toLocaleString()}
@@ -220,13 +307,13 @@ function AdminDashboard() {
             </div>
 
             <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
-              <div className="min-h-[65px] p-4">
+              <div className="min-h-16.25 p-4">
                 <p className="text-sm font-medium text-[#0B3C5D]">
                   Total Datasets
                 </p>
               </div>
 
-              <div className="flex min-h-[95px] items-center justify-between bg-[#0B3C5D] p-4">
+              <div className="flex min-h-23.75  items-center justify-between bg-[#0B3C5D] p-4">
                 <div>
                   <h2 className="text-2xl font-bold text-white">
                     {stats.totalDatasets.toLocaleString()}
@@ -244,13 +331,13 @@ function AdminDashboard() {
             </div>
 
             <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
-              <div className="min-h-[65px] p-4">
+              <div className="min-h-16.25 p-4">
                 <p className="text-sm font-medium text-[#0B3C5D]">
                   Pending Publications
                 </p>
               </div>
 
-              <div className="flex min-h-[95px] items-center justify-between bg-[#0B3C5D] p-4">
+              <div className="flex min-h-23.75 items-center justify-between bg-[#0B3C5D] p-4">
                 <div>
                   <h2 className="text-2xl font-bold text-white">
                     {stats.pendingPublications.toLocaleString()}
@@ -334,6 +421,129 @@ function AdminDashboard() {
                   </div>
               </div>
 
+              <section className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+                <div className="mb-6">
+                  <h2 className="text-lg font-semibold text-gray-900">
+                    State Under Spotlight
+                  </h2>
+                  <p className="mt-1 text-sm text-gray-500">
+                    Choose a researched state and manage the content displayed on the homepage.
+                  </p>
+                </div>
+
+                <div className="grid gap-5 md:grid-cols-2">
+                  <div>
+                    <label className="mb-2 block text-sm font-medium text-gray-700">
+                      Select State
+                    </label>
+
+                    <select
+                      value={spotlightForm.state}
+                      onChange={(e) => handleSpotlightStateChange(e.target.value)}
+                      disabled={spotlightLoading}
+                      className="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none focus:border-green-700"
+                    >
+                      <option value="">
+                        {spotlightLoading ? "Loading states..." : "Choose a state"}
+                      </option>
+
+                      {spotlightStates.map((item) => (
+                        <option key={item.state} value={item.state}>
+                          {item.state}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="mb-2 block text-sm font-medium text-gray-700">
+                      Spotlight Label
+                    </label>
+
+                    <input
+                      type="text"
+                      value={spotlightForm.label}
+                      onChange={(e) =>
+                        setSpotlightForm((previous) => ({
+                          ...previous,
+                          label: e.target.value,
+                        }))
+                      }
+                      className="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none focus:border-green-700"
+                      placeholder="State Under Spotlight"
+                    />
+                  </div>
+
+                  <div className="md:col-span-2">
+                    <label className="mb-2 block text-sm font-medium text-gray-700">
+                      Headline
+                    </label>
+
+                    <input
+                      type="text"
+                      value={spotlightForm.headline}
+                      onChange={(e) =>
+                        setSpotlightForm((previous) => ({
+                          ...previous,
+                          headline: e.target.value,
+                        }))
+                      }
+                      className="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none focus:border-green-700"
+                      placeholder="e.g. State Profile Update · December 2026"
+                    />
+                  </div>
+
+                  <div className="md:col-span-2">
+                    <label className="mb-2 block text-sm font-medium text-gray-700">
+                      Summary
+                    </label>
+
+                    <textarea
+                      rows={4}
+                      value={spotlightForm.summary}
+                      onChange={(e) =>
+                        setSpotlightForm((previous) => ({
+                          ...previous,
+                          summary: e.target.value,
+                        }))
+                      }
+                      className="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none focus:border-green-700"
+                      placeholder="Describe the latest verified updates for this state..."
+                    />
+                  </div>
+
+                  <div>
+                    <label className="mb-2 block text-sm font-medium text-gray-700">
+                      Release Date
+                    </label>
+
+                    <input
+                      type="date"
+                      value={spotlightForm.released_on}
+                      onChange={(e) =>
+                        setSpotlightForm((previous) => ({
+                          ...previous,
+                          released_on: e.target.value,
+                        }))
+                      }
+                      className="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none focus:border-green-700"
+                    />
+                  </div>
+                </div>
+
+                <div className="mt-6 flex justify-end">
+                  <button
+                    type="button"
+                    onClick={handleSaveSpotlight}
+                    disabled={spotlightSaving || spotlightLoading || !spotlightForm.state}
+                    className="rounded-lg bg-green-700 px-5 py-3 text-sm font-medium text-white transition hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {spotlightSaving ? "Saving..." : "Save Spotlight"}
+                  </button>
+                </div>
+              </section>
+
+
               <div className="rounded-xl border border-gray-100 bg-white p-6 shadow-sm">
                 <div className="mb-6">
                   <h2 className="text-lg font-bold text-[#0B3C5D]">
@@ -410,10 +620,10 @@ function AdminDashboard() {
                     <div
                       className="relative h-28 w-56 overflow-hidden"
                     >
-                      <div className="absolute inset-0 rounded-t-full border-[14px] border-b-0 border-[#E7ECEF]" />
+                      <div className="absolute inset-0 rounded-t-full border-14 border-b-0 border-[#E7ECEF]" />
 
                       <div
-                        className="absolute inset-0 rounded-t-full border-[14px] border-b-0 border-[#1F7A3F]"
+                        className="absolute inset-0 rounded-t-full border-14  border-b-0 border-[#1F7A3F]"
                         style={{
                           clipPath: `inset(0 ${100 - (
                             stats.totalDatasets > 0

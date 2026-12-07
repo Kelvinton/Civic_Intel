@@ -25,7 +25,7 @@ function StateSpotlight() {
   const shouldReduceMotion = useReducedMotion();
 
   const [spotlight, setSpotlight] = useState(defaultSpotlight);
-  const [loading, setLoading] = useState(true);
+  
 
   useEffect(() => {
     let isMounted = true;
@@ -43,11 +43,7 @@ function StateSpotlight() {
         }
       } catch (err) {
         console.error("Could not fetch state spotlight:", err);
-      } finally {
-        if (isMounted) {
-          setLoading(false);
-        }
-      }
+      } 
     };
 
     fetchStateSpotlight();
@@ -77,12 +73,7 @@ function StateSpotlight() {
       className="bg-[#91AAB7] px-5 py-10 text-[#17252C] sm:px-8 sm:py-12 lg:px-20 lg:py-14"
     >
       <div className="mx-auto max-w-6xl">
-        {loading ? (
-          <p className="text-sm text-[#344750]">
-            Loading state spotlight...
-          </p>
-        ) : (
-          <motion.div
+        <motion.div
             variants={revealVariants}
             {...motionSettings}
           >
@@ -187,8 +178,7 @@ function StateSpotlight() {
                 </motion.div>
               )}
             </div>
-          </motion.div>
-        )}
+        </motion.div>
       </div>
     </section>
   );

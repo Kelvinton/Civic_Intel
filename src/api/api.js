@@ -111,3 +111,279 @@ export async function apiRequest(path, options = {}) {
 
   return data;
 }
+
+export async function healthRequest(path) {
+  const token = getAccessToken();
+
+  const API_ROOT_URL = API_BASE_URL.replace(/\/api\/v1$/, "");
+
+  let response;
+
+  try {
+    response = await fetch(`${API_ROOT_URL}${path}`, {
+      method: "GET",
+      credentials: "include",
+      headers: {
+        Accept: "application/json",
+        ...(token
+          ? { Authorization: `Bearer ${token}` }
+          : {}),
+      },
+    });
+  } catch {
+    throw new Error("Unable to connect to the server.");
+  }
+
+  const data = await response.json().catch(() => null);
+
+  if (!response.ok) {
+    throw new Error(
+      data?.detail ||
+      data?.message ||
+      `Health check failed (${response.status}).`
+    );
+  }
+
+  return data;
+}
+
+export async function previewDatasetUpload(file) {
+  const formData = new FormData();
+  formData.append("file", file);
+
+  return apiRequest("/datasets/preview", {
+    method: "POST",
+    body: formData,
+  });
+}
+
+
+export async function uploadDataset({
+  file,
+  metadata,
+  lastVerified,
+  columnDecisions,
+  sheets,
+}) {
+  const formData = new FormData();
+  
+  formData.append("title", metadata.title);
+  formData.append("publisher", metadata.publisher);
+  formData.append("dataset_name", metadata.dataset_name);
+  formData.append("vintage", metadata.vintage);
+  formData.append("geography", metadata.geography);
+  formData.append("license", metadata.license);
+  formData.append("last_verified", lastVerified);
+  formData.append("file", file);
+
+  if (columnDecisions?.length) {
+    formData.append(
+      "column_decisions",
+      JSON.stringify(columnDecisions)
+    );
+  }
+
+  if (sheets?.length) {
+    formData.append("sheets", JSON.stringify(sheets));
+  }
+
+  return apiRequest("/datasets", {
+    method: "POST",
+    body: formData,
+  });
+}
+
+
+export async function getPublishQueue({ limit = 20, offset = 0 } = {}) {
+  return apiRequest(
+    `/publish-queue?limit=${limit}&offset=${offset}`
+  );
+}
+
+export async function publishDataset(datasetId, targets) {
+  return apiRequest(`/datasets/${datasetId}/publish`, {
+    method: "POST",
+    body: JSON.stringify({ targets }),
+  });
+}
+
+export async function scheduleDataset(datasetId, targets, publishAt) {
+  return apiRequest(`/datasets/${datasetId}/schedule`, {
+    method: "POST",
+    body: JSON.stringify({
+      targets,
+      publish_at: publishAt,
+    }),
+  });
+}
+
+export async function withdrawPublication(datasetId, target) {
+  return apiRequest(
+    `/datasets/${datasetId}/publications/${target}`,
+    {
+      method: "DELETE",
+    }
+  );
+}
+
+
+export async function getAnalyticsFilters() {
+  return apiRequest("/analytics/filters");
+}
+
+export async function getAnalyticsConflicts({
+  state = "all",
+  sector,
+  publisher,
+  limit = 20,
+  offset = 0,
+} = {}) {
+  const params = new URLSearchParams();
+
+  params.set("state", state);
+  params.set("limit", String(limit));
+  params.set("offset", String(offset));
+
+  if (sector) params.set("sector", sector);
+  if (publisher) params.set("publisher", publisher);
+
+  return apiRequest(`/analytics/conflicts?${params.toString()}`);
+}
+
+export async function getDatasetConflicts(datasetId) {
+  return apiRequest(`/datasets/${datasetId}/conflicts`);
+}
+
+export async function updateDataset(datasetId, payload) {
+  return apiRequest(`/datasets/${datasetId}`, {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function approveDataset(
+  datasetId,
+  acknowledgeConflicts = false
+) {
+  return apiRequest(`/datasets/${datasetId}/approve`, {
+    method: "POST",
+    body: JSON.stringify({
+      acknowledge_conflicts: acknowledgeConflicts,
+    }),
+  });
+}
+
+export async function rejectDataset(datasetId, reason) {
+  return apiRequest(`/datasets/${datasetId}/reject`, {
+    method: "POST",
+    body: JSON.stringify({ reason }),
+  });
+}
+
+export async function getReportFile(reportId, inline = false) {
+  const params = new URLSearchParams({
+    inline: String(inline),
+  });
+
+  const token = getAccessToken();
+
+  let response;
+
+  try {
+    response = await fetch(
+      `${API_BASE_URL}/analytics/reports/${reportId}/download?${params.toString()}`,
+      {
+        method: "GET",
+        credentials: "include",
+        headers: {
+          Accept: "*/*",
+          ...(token
+            ? { Authorization: `Bearer ${token}` }
+            : {}),
+        },
+      }
+    );
+  } catch {
+    throw new Error("Unable to connect to the server.");
+  }
+
+  if (!response.ok) {
+    let message = "Unable to retrieve report.";
+
+    try {
+      const data = await response.json();
+      message =
+        data.detail?.[0]?.msg ||
+        data.detail ||
+        data.message ||
+        message;
+    } catch {
+      // Keep the default error message.
+    }
+
+    throw new Error(message);
+  }
+
+  return response.blob();
+}
+
+
+// Standalone source conflict management
+
+export async function getSourceConflicts({
+  status,
+  indicator,
+  state,
+  year,
+  dataset_id,
+  limit = 20,
+  offset = 0,
+} = {}) {
+  const params = new URLSearchParams();
+
+  if (status) params.set("status", status);
+  if (indicator) params.set("indicator", indicator);
+  if (state) params.set("state", state);
+  if (year !== undefined && year !== null && year !== "") {
+    params.set("year", String(year));
+  }
+  if (dataset_id) params.set("dataset_id", dataset_id);
+
+  params.set("limit", String(limit));
+  params.set("offset", String(offset));
+
+  return apiRequest(`/source-conflicts?${params.toString()}`);
+}
+
+export async function resolveSourceConflict(payload) {
+  return apiRequest("/source-conflicts/resolve", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function flagSourceConflict(payload) {
+  return apiRequest("/source-conflicts/flag", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function reopenSourceConflict(payload) {
+  return apiRequest("/source-conflicts/reopen", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+
+export async function setResearchedSpotlight(state, payload) {
+  return apiRequest(
+    `/state-spotlight/${encodeURIComponent(state)}`,
+    {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    }
+  );
+}
+

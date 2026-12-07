@@ -10,14 +10,14 @@ function AdminDatasetMetadata() {
   const file = location.state?.file;
 
   const [formData, setFormData] = useState({
-    title: "",
-    publisher: "",
-    dataset_name: "",
-    vintage: "",
-    geography: "",
-    license: "",
-    last_verified: "",
-    verified_by: "",
+    sector: location.state?.metadata?.sector || "",
+    title: location.state?.metadata?.title || "",
+    publisher: location.state?.metadata?.publisher || "",
+    dataset_name: location.state?.metadata?.dataset_name || "",
+    vintage: location.state?.metadata?.vintage || "",
+    geography: location.state?.metadata?.geography || "",
+    license: location.state?.metadata?.license || "",
+    last_verified: location.state?.metadata?.last_verified || "",
   });
 
   const handleChange = (event) => {
@@ -69,7 +69,7 @@ function AdminDatasetMetadata() {
     <div>
       {/* Workflow steps */}
       <div className="mb-8 overflow-x-auto rounded-xl border border-gray-100 bg-white p-5 shadow-sm">
-        <div className="flex min-w-[650px] items-center justify-between">
+        <div className="flex min-w-162.5 items-center justify-between">
           {["Upload", "Metadata", "Preview", "Verification", "Q/A", "Publish"].map(
             (step, index) => (
               <div key={step} className="flex flex-1 items-center">
@@ -139,6 +139,27 @@ function AdminDatasetMetadata() {
         </div>
 
         <div className="grid grid-cols-1 gap-x-8 gap-y-6 md:grid-cols-2">
+          {/* Sector */}
+          <div>
+            <label className={labelClass}>
+              Sector <span className="text-red-500">*</span>
+            </label>
+
+            <select
+              name="sector"
+              value={formData.sector}
+              onChange={handleChange}
+              required
+              className={inputClass}
+            >
+              <option value="">Select a sector</option>
+              <option value="health">Health</option>
+              <option value="education">Education</option>
+              <option value="governance">Governance</option>
+            </select>
+          </div>
+
+
           {/* Dataset title */}
           <div>
             <label className={labelClass}>
@@ -246,10 +267,11 @@ function AdminDatasetMetadata() {
             />
           </div>
 
+
           {/* Last verified */}
           <div>
             <label className={labelClass}>
-              Last verified date <span className="text-red-500">*</span>
+              Last verified <span className="text-red-500">*</span>
             </label>
             <input
               type="date"
@@ -257,22 +279,6 @@ function AdminDatasetMetadata() {
               value={formData.last_verified}
               onChange={handleChange}
               required
-              className={inputClass}
-            />
-          </div>
-
-          {/* Verified by */}
-          <div>
-            <label className={labelClass}>
-              Verified by
-            </label>
-            <input
-              type="text"
-              name="verified_by"
-              value={formData.verified_by}
-              onChange={handleChange}
-              maxLength={100}
-              placeholder="e.g. ngoziade"
               className={inputClass}
             />
           </div>

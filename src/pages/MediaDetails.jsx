@@ -8,37 +8,37 @@ const API_BASE_URL = "https://backend-production-91cb.up.railway.app";
 
 
 
-function formatArticleContent(content) {
-  if (!content) return [];
+// function formatArticleContent(content) {
+//   if (!content) return [];
 
-  const headings = [
-    "Why the campaign matters",
-    "The cVPV2 situation",
-    "Why these locations were prioritized",
-    "References",
-  ];
+//   const headings = [
+//     "Why the campaign matters",
+//     "The cVPV2 situation",
+//     "Why these locations were prioritized",
+//     "References",
+//   ];
 
-  let formattedContent = content;
+//   let formattedContent = content;
 
-  // Put section headings on separate lines.
-  headings.forEach((heading) => {
-    const escapedHeading = heading.replace(
-      /[.*+?^${}()|[\]\\]/g,
-      "\\$&"
-    );
+//   // Put section headings on separate lines.
+//   headings.forEach((heading) => {
+//     const escapedHeading = heading.replace(
+//       /[.*+?^${}()|[\]\\]/g,
+//       "\\$&"
+//     );
 
-    formattedContent = formattedContent.replace(
-      new RegExp(`\\s+(${escapedHeading})\\s+`, "gi"),
-      "\n\n$1\n"
-    );
-  });
+//     formattedContent = formattedContent.replace(
+//       new RegExp(`\\s+(${escapedHeading})\\s+`, "gi"),
+//       "\n\n$1\n"
+//     );
+//   });
 
-  // Separate paragraphs using the existing double spaces.
-  return formattedContent
-    .split(/\s{2,}|\n+/)
-    .map((part) => part.trim())
-    .filter(Boolean);
-}
+//   // Separate paragraphs using the existing double spaces.
+//   return formattedContent
+//     .split(/\s{2,}|\n+/)
+//     .map((part) => part.trim())
+//     .filter(Boolean);
+// }
 
 
 function MediaDetails() {
@@ -240,41 +240,18 @@ function MediaDetails() {
 
           
           {report.content ? (
-            <div className="space-y-6">
-              {formatArticleContent(report.content).map(
-                (paragraph, index) => {
-                  const isHeading = [
-                    "Why the campaign matters",
-                    "The cVPV2 situation",
-                    "Why these locations were prioritized",
-                    "References",
-                  ].some(
-                    (heading) =>
-                      heading.toLowerCase() === paragraph.toLowerCase()
-                  );
-
-                  return isHeading ? (
-                    <h3
-                      key={index}
-                      className="border-l-4 border-[#1F7A3F] pl-4 pt-2 text-xl font-bold leading-snug text-[#0B3C5D] sm:text-2xl"
-                    >
-                      {paragraph}
-                    </h3>
-                  ) : (
-                    <p
-                      key={index}
-                      className={`wrap-break-word text-[16px] leading-8 text-gray-700 sm:text-[17px] sm:leading-9 ${
-                        index === 0
-                          ? "text-lg font-medium text-[#0B3C5D]"
-                          : ""
-                      }`}
-                    >
-                      {paragraph}
-                    </p>
-                  );
-                }
-              )}
-            </div>
+            <div
+              className="
+                [&_h1]:mb-4 [&_h1]:mt-7 [&_h1]:text-3xl [&_h1]:font-bold [&_h1]:text-[#0B3C5D]
+                [&_h2]:mb-3 [&_h2]:mt-6 [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:text-[#0B3C5D]
+                [&_h3]:mb-2 [&_h3]:mt-5 [&_h3]:text-xl [&_h3]:font-semibold [&_h3]:text-[#0B3C5D]
+                [&_p]:mb-4 [&_p]:text-[16px] [&_p]:leading-8 [&_p]:text-gray-700
+                [&_a]:text-blue-700 [&_a]:underline
+                [&_ul]:list-disc [&_ul]:pl-6
+                [&_ol]:list-decimal [&_ol]:pl-6
+              "
+              dangerouslySetInnerHTML={{ __html: report.content }}
+            />
           ) : (
             <p className="text-sm leading-7 text-gray-500">
               The full article content is not available yet.
