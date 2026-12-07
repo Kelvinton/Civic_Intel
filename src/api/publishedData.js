@@ -70,3 +70,13 @@ export async function getAllPublishedRecords({
 
   return allRecords;
 }
+
+
+export async function getPublishedDataset(datasetId, { signal } = {}) {
+  if (!datasetId) {
+    throw new Error("A dataset ID is required.");
+  }
+
+  return apiRequest(`/published/${datasetId}`, { signal });
+}
+

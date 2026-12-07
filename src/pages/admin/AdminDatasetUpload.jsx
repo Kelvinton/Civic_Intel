@@ -86,7 +86,7 @@ function AdminDatasetUpload() {
 
       {/* Workflow steps */}
       <div className="mb-8 overflow-x-auto rounded-xl border border-gray-100 bg-white p-5 shadow-sm">
-        <div className="flex min-w-[650px] items-center justify-between">
+        <div className="flex min-w-162.5 items-center justify-between">
           {["Upload", "Metadata", "Preview", "Verification", "Q/A", "Publish"].map(
             (step, index) => (
               <div key={step} className="flex flex-1 items-center">
@@ -148,7 +148,7 @@ function AdminDatasetUpload() {
           onDragLeave={() => setIsDragging(false)}
           onDrop={handleDrop}
           onClick={() => fileInputRef.current?.click()}
-          className={`flex min-h-[220px] cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed p-6 text-center transition ${
+          className={`flex min-h-55 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed p-6 text-center transition ${
             isDragging
               ? "border-[#1F7A3F] bg-green-50"
               : "border-gray-300 bg-[#F8FAFC] hover:border-[#1F7A3F]"
