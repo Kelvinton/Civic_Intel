@@ -1,5 +1,5 @@
 
-import { NavLink } from "react-router-dom";
+import { NavLink, useLocation } from "react-router-dom";
 import {
   LayoutDashboard,
   ShieldCheck,
@@ -64,7 +64,7 @@ const navigationGroups = [
       },
       {
         name: "Quality Assurance",
-        path: "/superadmin/quality",
+        path: "/superadmin-preview/quality",
         icon: ClipboardCheck,
       },
       {
@@ -97,6 +97,15 @@ const navigationGroups = [
 ];
 
 function SuperAdminSideBar() {
+
+  const location = useLocation();
+
+  const basePath = location.pathname.startsWith("/superadmin-preview")
+    ? "/superadmin-preview"
+    : "/superadmin";
+
+  const getSuperAdminPath = (path) =>
+    path.replace(/^\/superadmin(?:-preview)?/, basePath);
   const { user, logout } = useAuth();
 
   const displayName =
@@ -130,7 +139,7 @@ function SuperAdminSideBar() {
                 return (
                   <NavLink
                     key={item.path}
-                    to={item.path}
+                    to={getSuperAdminPath(item.path)}
                     end={
                       item.path === "/superadmin-preview" ||
                       item.path === "/superadmin"

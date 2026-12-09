@@ -1,9 +1,11 @@
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Link from "@tiptap/extension-link";
+import Image from "@tiptap/extension-image";
 import Underline from "@tiptap/extension-underline";
+import ImageWithCaption from "./ImageWithCaption.jsx";
 
 const buttonClass = (active = false) =>
   `rounded-md border px-3 py-2 text-sm font-medium transition ${
@@ -12,36 +14,41 @@ const buttonClass = (active = false) =>
       : "border-gray-200 bg-white text-gray-700 hover:bg-gray-100"
   }`;
 
-export default function RichTextEditor({
-  value = "",
-  onChange,
-  placeholder = "Write your article here...",
-}) {
+  export default function RichTextEditor({
+    value = "",
+    onChange,
+    onImageFileSelect,
+    placeholder = "Write your article here...",
+  }) {
+  const imageInputRef = useRef(null);
   const editor = useEditor({
     immediatelyRender: false,
 
     extensions: [
-        StarterKit.configure({
-            link: false,
-        }),
-
-        Underline,
-
-        Link.configure({
-          openOnClick: false,
-          autolink: true,
-          linkOnPaste: true,
-          HTMLAttributes: {
-            rel: "noopener noreferrer",
-          },
-        }),
+      StarterKit.configure({ link: false }),
+      Underline,
+      Link.configure({
+        openOnClick: false,
+        autolink: true,
+        linkOnPaste: true,
+        HTMLAttributes: { rel: "noopener noreferrer" },
+      }),
+      Image.configure({
+        inline: false,
+        allowBase64: false,
+      }),
+      ImageWithCaption,
     ],
 
     content: value,
 
     onUpdate: ({ editor }) => {
-      onChange?.(editor.getHTML());
-    },
+  const html = editor.getHTML();
+
+  console.log("EDITOR HTML:", html);
+
+  onChange?.(html);
+},
 
     editorProps: {
       attributes: {
@@ -65,6 +72,64 @@ export default function RichTextEditor({
   }, [editor, value]);
 
   if (!editor) return null;
+
+  const insertImageWithCaption = () => {
+    imageInputRef.current?.click();
+  };
+
+  const handleImageFileChange = (event) => {
+    const file = event.target.files?.[0];
+
+    if (!file) return;
+
+    const allowedTypes = [
+      "image/png",
+      "image/jpeg",
+      "image/webp",
+      "image/gif",
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+      window.alert("Please select a PNG, JPEG, WebP, or GIF image.");
+      event.target.value = "";
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      window.alert("Image size must not exceed 5 MB.");
+      event.target.value = "";
+      return;
+    }
+
+    const caption = window.prompt("Enter an image caption:");
+
+    if (caption === null) {
+      event.target.value = "";
+      return;
+    }
+
+    const uploadId = crypto.randomUUID();
+    const previewUrl = URL.createObjectURL(file);
+
+    editor.chain().focus().insertContent({
+      type: "imageWithCaption",
+      attrs: {
+        src: previewUrl,
+        alt: caption.trim(),
+        caption: caption.trim(),
+        uploadId,
+      },
+    }).run();
+
+    onImageFileSelect?.({
+      uploadId,
+      file,
+      caption: caption.trim(),
+      previewUrl,
+    });
+
+    event.target.value = "";
+  };
 
   const setLink = () => {
     const previousUrl = editor.getAttributes("link").href || "";
@@ -231,6 +296,14 @@ export default function RichTextEditor({
           Link
         </button>
 
+        <input
+          ref={imageInputRef}
+          type="file"
+          accept="image/png,image/jpeg,image/webp,image/gif"
+          onChange={handleImageFileChange}
+          hidden
+        />
+
         <button
           type="button"
           title="Remove link"
@@ -239,6 +312,14 @@ export default function RichTextEditor({
           className="rounded-md border border-gray-200 px-3 py-2 text-sm text-gray-700 hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40"
         >
           Unlink
+        </button>
+
+        <button
+          type="button"
+          onClick={insertImageWithCaption}
+          className={buttonClass()}
+        >
+          Insert Image
         </button>
 
         <button
