@@ -80,3 +80,6 @@ export async function getPublishedDataset(datasetId, { signal } = {}) {
   return apiRequest(`/published/${datasetId}`, { signal });
 }
 
+export function getPublishedSummary({ signal } = {}) {
+  return apiRequest("/published/summary", { signal });
+}

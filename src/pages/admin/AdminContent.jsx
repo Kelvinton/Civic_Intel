@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import RichTextEditor from "./RichTextEditor.jsx";
-import { apiRequest } from "../../api/api.js";
+import { API_BASE_URL, apiRequest } from "../../api/api.js";
 
 function AdminContent() {
     const [showUploadForm, setShowUploadForm] = useState(false);
@@ -10,8 +10,11 @@ function AdminContent() {
     const [uploading, setUploading] = useState(false);
     const [uploadError, setUploadError] = useState("");
     const [editingItem, setEditingItem] = useState(null);
+    const [pendingEditImages, setPendingEditImages] = useState([]);
     const [savingEdit, setSavingEdit] = useState(false);
     const [editError, setEditError] = useState("");
+    const [loadingEditId, setLoadingEditId] = useState(null);
+    const [selectedImageIds, setSelectedImageIds] = useState([]);
 
     const [mediaOptions, setMediaOptions] = useState({
         indicators: [],
@@ -30,6 +33,8 @@ function AdminContent() {
         published_at: "",
         image: null,
     });
+
+    const [pendingUploadImages, setPendingUploadImages] = useState([]);
 
     function handleUploadChange(e) {
         const { name, value, type, checked, files } = e.target;
@@ -63,6 +68,67 @@ function AdminContent() {
         }));
     }
 
+    function replaceInlineImageUrls(content, pendingImages, uploadedImages) {
+        const parser = new DOMParser();
+        const document = parser.parseFromString(content || "", "text/html");
+
+        pendingImages.forEach((pendingImage, index) => {
+            const figure = document.querySelector(
+            `figure[data-type="image-with-caption"][data-upload-id="${pendingImage.uploadId}"]`
+            );
+
+            const uploadedImage = uploadedImages[index];
+
+            if (!figure || !uploadedImage) return;
+
+            const image = figure.querySelector("img");
+
+            if (image) {
+            image.setAttribute(
+                "src",
+                new URL(uploadedImage.url, API_BASE_URL).toString()
+            );
+            }
+
+            figure.removeAttribute("data-upload-id");
+        });
+
+        return document.body.innerHTML;
+    }
+
+    async function uploadInlineImages(mediaId, pendingImages, existingImages = []) {
+        if (!pendingImages.length) return [];
+
+        const formData = new FormData();
+
+        pendingImages.forEach(({ file }) => {
+            formData.append("images", file);
+        });
+
+        const captions = pendingImages.map(
+            ({ caption }) => caption || null
+        );
+
+        formData.append("image_captions", JSON.stringify(captions));
+
+        await apiRequest(`/media/${mediaId}/images`, {
+            method: "POST",
+            body: formData,
+        });
+
+        const savedImages = await apiRequest(
+            `/media/${mediaId}/images`
+        );
+
+        const existingIds = new Set(
+            existingImages.map((image) => image.id)
+        );
+
+        return savedImages
+        .filter((image) => !existingIds.has(image.id))
+        .sort((a, b) => a.position - b.position);
+    }
+
     async function handleUploadSubmit(e) {
         e.preventDefault();
 
@@ -83,8 +149,8 @@ function AdminContent() {
 
         formData.append("featured", uploadForm.featured);
 
-        if (uploadForm.content) {
-            formData.append("content", uploadForm.content);
+        if (uploadForm.content && pendingUploadImages.length === 0) {
+        formData.append("content", uploadForm.content);
         }
 
         if (uploadForm.published_at) {
@@ -99,26 +165,52 @@ function AdminContent() {
         setUploadError("");
 
         try {
-        const result = await apiRequest("/media", {
+            let result = await apiRequest("/media", {
             method: "POST",
             body: formData,
-        });
+            });
 
-        setContentItems((prev) => [result, ...prev]);
+            if (pendingUploadImages.length > 0) {
+            const uploadedImages = await uploadInlineImages(
+                result.id,
+                pendingUploadImages
+            );
 
-        setUploadForm({
-        title: "",
-        category: "",
-        source: "",
-        description: "",
-        indicator: "",
-        featured: false,
-        content: "",
-        published_at: "",
-        image: null,
-        });
+            const finalContent = replaceInlineImageUrls(
+                uploadForm.content,
+                pendingUploadImages,
+                uploadedImages
+            );
 
-        setShowUploadForm(false);
+            const contentFormData = new FormData();
+            contentFormData.append("content", finalContent);
+
+            result = await apiRequest(`/media/${result.id}`, {
+                method: "PATCH",
+                body: contentFormData,
+            });
+            }
+
+            setContentItems((prev) => [result, ...prev]);
+            pendingUploadImages.forEach((image) => {
+            URL.revokeObjectURL(image.previewUrl);
+            });
+
+            setPendingUploadImages([]);
+
+            setUploadForm({
+            title: "",
+            category: "",
+            source: "",
+            description: "",
+            indicator: "",
+            featured: false,
+            content: "",
+            published_at: "",
+            image: null,
+            });
+
+            setShowUploadForm(false);
         } catch (error) {
         setUploadError(error.message || "Failed to upload content.");
         } finally {
@@ -148,18 +240,115 @@ function AdminContent() {
 
     async function handleEditContent(item) {
         try {
+            setLoadingEditId(item.id);
             setEditError("");
 
             const fullItem = await apiRequest(`/media/${item.id}`);
-
+            
             setEditingItem({
                 ...fullItem,
                 image: null,
             });
         } catch (error) {
             setEditError(error.message || "Failed to load content for editing.");
+        } finally {
+            setLoadingEditId(null);
         }
     }
+
+    function handleImageSelection(imageId) {
+        setSelectedImageIds((prev) =>
+            prev.includes(imageId)
+                ? prev.filter((id) => id !== imageId)
+                : [...prev, imageId]
+        );
+    }
+
+    function removeSelectedImagesFromContent(content, selectedImages) {
+        const parser = new DOMParser();
+        const document = parser.parseFromString(
+            content || "",
+            "text/html"
+        );
+
+        const figures = Array.from(
+            document.querySelectorAll(
+                'figure[data-type="image-with-caption"]'
+            )
+        );
+
+        // Remove from highest position to lowest so indexes remain valid.
+        const positions = selectedImages
+            .map((image) => Number(image.position))
+            .sort((a, b) => b - a);
+
+        positions.forEach((position) => {
+            if (
+                Number.isInteger(position) &&
+                position >= 0 &&
+                position < figures.length
+            ) {
+                figures[position].remove();
+            }
+        });
+
+        return document.body.innerHTML;
+    }
+
+    async function handleDeleteSelectedImages() {
+        if (!editingItem || selectedImageIds.length === 0) return;
+
+        const confirmed = window.confirm(
+            `Are you sure you want to delete ${selectedImageIds.length} selected image(s)? This action cannot be undone.`
+        );
+
+        if (!confirmed) return;
+
+        try {
+            const selectedImages = editingItem.images.filter((image) =>
+                selectedImageIds.includes(image.id)
+            );
+
+            // Remove selected images from the article HTML.
+            const updatedContent = removeSelectedImagesFromContent(
+                editingItem.content,
+                selectedImages
+            );
+
+            // Save the updated article content.
+            const contentFormData = new FormData();
+            contentFormData.append("content", updatedContent);
+
+            await apiRequest(`/media/${editingItem.id}`, {
+                method: "PATCH",
+                body: contentFormData,
+            });
+
+            // Delete the selected image records from the backend.
+            for (const image of selectedImages) {
+                await apiRequest(
+                    `/media/${editingItem.id}/images/${image.id}`,
+                    { method: "DELETE" }
+                );
+            }
+
+            // Update the editor state.
+            setEditingItem((prev) => ({
+                ...prev,
+                content: updatedContent,
+                images: prev.images.filter(
+                    (image) => !selectedImageIds.includes(image.id)
+                ),
+            }));
+
+            setSelectedImageIds([]);
+
+            alert("Selected images deleted successfully.");
+        } catch (error) {
+            alert(error.message || "Failed to delete selected images.");
+        }
+    }
+
 
     function handleEditChange(e) {
         const { name, value, type, checked, files } = e.target;
@@ -207,8 +396,10 @@ function AdminContent() {
         formData.append("title", editingItem.title);
         formData.append("source", editingItem.source);
         formData.append("description", editingItem.description || "");
+        if (pendingEditImages.length === 0) {
         formData.append("content", editingItem.content || "");
-        formData.append("featured", editingItem.featured);
+        }
+        formData.append("featured", String(editingItem.featured));
 
         if (editingItem.image) {
             formData.append("image", editingItem.image);
@@ -218,12 +409,30 @@ function AdminContent() {
             setSavingEdit(true);
             setEditError("");
 
-            const updatedItem = await apiRequest(
-                `/media/${editingItem.id}`,
-                {
-                    method: "PATCH",
-                    body: formData,
-                }
+            let updatedItem;
+
+            if (pendingEditImages.length > 0) {
+            const uploadedImages = await uploadInlineImages(
+                editingItem.id,
+                pendingEditImages,
+                editingItem.images || []
+            );
+
+            const finalContent = replaceInlineImageUrls(
+                editingItem.content || "",
+                pendingEditImages,
+                uploadedImages
+            );
+
+            formData.append("content", finalContent);
+            }
+
+            updatedItem = await apiRequest(
+            `/media/${editingItem.id}`,
+            {
+                method: "PATCH",
+                body: formData,
+            }
             );
 
             setContentItems((prev) =>
@@ -231,6 +440,12 @@ function AdminContent() {
                     item.id === updatedItem.id ? updatedItem : item
                 )
             );
+
+            pendingEditImages.forEach((image) => {
+            URL.revokeObjectURL(image.previewUrl);
+            });
+
+            setPendingEditImages([]);
 
             setEditingItem(null);
         } catch (error) {
@@ -354,9 +569,10 @@ function AdminContent() {
                                     <button
                                         type="button"
                                         onClick={() => handleEditContent(item)}
-                                        className="rounded-lg bg-blue-50 px-3 py-2 text-sm font-medium text-blue-700 transition hover:bg-blue-100"
+                                        disabled={loadingEditId !== null}
+                                        className="rounded-lg bg-blue-50 px-3 py-2 text-sm font-medium text-blue-700 transition hover:bg-blue-100 disabled:cursor-not-allowed disabled:opacity-50"
                                     >
-                                        Edit
+                                        {loadingEditId === item.id ? "Loading..." : "Edit"}
                                     </button>
 
                                     <button
@@ -521,13 +737,13 @@ function AdminContent() {
                     <RichTextEditor
                         value={uploadForm.content}
                         onChange={(content) =>
-                            setUploadForm((prev) => ({
-                                ...prev,
-                                content,
-                            }))
+                            setUploadForm((prev) => ({ ...prev, content }))
+                        }
+                        onImageFileSelect={(image) =>
+                            setPendingUploadImages((prev) => [...prev, image])
                         }
                         placeholder="Write your full article or report here..."
-                    />
+                        />
                 </div>
 
 
@@ -712,14 +928,14 @@ function AdminContent() {
                         </label>
 
                         <RichTextEditor
-                            value={editingItem.content || ""}
-                            onChange={(content) =>
-                                setEditingItem((prev) => ({
-                                    ...prev,
-                                    content,
-                                }))
-                            }
-                            placeholder="Edit your full article or report here..."
+                        value={editingItem.content || ""}
+                        onChange={(content) =>
+                            setEditingItem((prev) => ({ ...prev, content }))
+                        }
+                        onImageFileSelect={(image) =>
+                            setPendingEditImages((prev) => [...prev, image])
+                        }
+                        placeholder="Edit your full article or report here..."
                         />
 
                         <p className="mt-1 text-xs text-gray-500">
@@ -743,6 +959,71 @@ function AdminContent() {
                         >
                             Feature this content
                         </label>
+                    </div>
+
+                    {/* Existing Article Images */}
+                    <div>
+                        <h3 className="mb-3 text-sm font-semibold text-gray-700">
+                            Article Images ({editingItem.images?.length || 0})
+                        </h3>
+                        {selectedImageIds.length > 0 && (
+                            <button
+                                type="button"
+                                onClick={handleDeleteSelectedImages}
+                                className="mb-3 rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-red-700"
+                            >
+                                Delete Selected ({selectedImageIds.length})
+                            </button>
+                        )}
+
+                        {editingItem.images?.length > 0 ? (
+                            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+                                
+                            {editingItem.images.map((image) => (
+                                <div
+                                    key={image.id}
+                                    className={`overflow-hidden rounded-lg border ${
+                                        selectedImageIds.includes(image.id)
+                                            ? "border-red-500 ring-2 ring-red-100"
+                                            : "border-gray-200"
+                                    }`}
+                                >
+                                    <div className="relative">
+                                        <img
+                                            src={`${API_BASE_URL.replace(/\/api\/v1$/, "")}${image.url}`}
+                                            alt={image.caption || "Article image"}
+                                            className="h-32 w-full object-cover"
+                                        />
+
+                                        <label className="absolute left-2 top-2 flex cursor-pointer items-center gap-1 rounded-md bg-white/95 px-2 py-1 text-xs shadow">
+                                            <input
+                                                type="checkbox"
+                                                checked={selectedImageIds.includes(image.id)}
+                                                onChange={() => handleImageSelection(image.id)}
+                                                className="h-4 w-4 accent-red-600"
+                                            />
+                                            Select
+                                        </label>
+                                    </div>
+
+                                    <div className="p-2">
+                                        <p className="text-xs text-gray-600">
+                                            {image.caption || "No caption"}
+                                        </p>
+
+                                        <p className="mt-1 text-xs text-gray-400">
+                                            Position: {image.position}
+                                        </p>
+                                    </div>
+                                </div>
+                            ))}
+
+                            </div>
+                        ) : (
+                            <p className="text-sm text-gray-500">
+                                No additional article images.
+                            </p>
+                        )}
                     </div>
 
                     <div>

@@ -1,5 +1,5 @@
 
-import { NavLink} from "react-router-dom";
+import { NavLink, useLocation } from "react-router-dom";
 import {
   LayoutDashboard,
   Database,
@@ -18,14 +18,22 @@ import civicIntelLogo from "../../assets/signup.logo.png";
 const menuItems = [
   { name: "Dashboard", path: "/admin-preview", icon: LayoutDashboard },
   { name: "Data Ingest", path: "/admin-preview/data", icon: Database },
-  { name: "Publish Queue", path: "/admin/publishing", icon: BookOpen },
-  { name: "Q/A / Conflicts", path: "/admin/conflicts", icon: Search },
-  { name: "Analytics", path: "/admin/analytics", icon: BarChart3 },
-  { name: "Polls management", path: "/admin/polls", icon: List },
-  { name: "Content management", path: "/admin/content", icon: List },
+  { name: "Publish Queue", path: "/admin-preview/publishing", icon: BookOpen },
+  { name: "Q/A / Conflicts", path: "/admin-preview/conflicts", icon: Search },
+  { name: "Analytics", path: "/admin-preview/analytics", icon: BarChart3 },
+  { name: "Polls management", path: "/admin-preview/polls", icon: List },
+  { name: "Content management", path: "/admin-preview/content", icon: List },
 ];
 
 function AdminSideBar() {
+  const location = useLocation();
+
+  const basePath = location.pathname.startsWith("/admin-preview")
+    ? "/admin-preview"
+    : "/admin";
+
+  const getAdminPath = (path) =>
+    path.replace(/^\/admin(?:-preview)?/, basePath);
  
   const { user, logout } = useAuth();
 
@@ -58,8 +66,11 @@ function AdminSideBar() {
             return (
               <NavLink
                 key={item.path}
-                to={item.path}
-                end={item.path === "/admin-preview"}
+                to={getAdminPath(item.path)}
+                end={
+                  item.path === "/admin-preview" ||
+                  item.path === "/admin"
+                }
                 className={({ isActive }) =>
                   `flex items-center gap-3 rounded-md px-3 py-2.5 text-sm transition ${
                     isActive
@@ -83,7 +94,7 @@ function AdminSideBar() {
 
           <div className="space-y-2">
             <NavLink
-              to="/admin/settings"
+              to={getAdminPath("/admin/settings")}
               className="flex items-center gap-3 rounded-md px-3 py-2.5 text-sm text-white/55 transition hover:text-white"
             >
               <Settings size={20} strokeWidth={1.7} />

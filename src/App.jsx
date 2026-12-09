@@ -53,6 +53,7 @@ import SuperAdminAdmins from "./pages/superadmin/SuperAdminAdmins.jsx";
 import SuperAdminApprovals from "./pages/superadmin/SuperAdminApprovals.jsx";
 import SuperAdminSecurity from "./pages/superadmin/SuperAdminSecurity";
 import SuperAdminDataGovernance from "./pages/superadmin/SuperAdminDataGovernance.jsx";
+import SuperAdminQualityAssurance from "./pages/superadmin/SuperAdminQualityAssurance.jsx";
 
 // Protect only routes that require authentication.
 function RequireAuth() {
@@ -253,6 +254,13 @@ function AppContent() {
       {/* Administration Routes */}
       <Route element={<RequireAdmin />}>
           <Route path="/admin" element={<AdminLayout />}>
+            <Route index element={<AdminDashboard />} />
+            <Route path="upload" element={<AdminDatasetUpload />} />
+            <Route path="upload/metadata" element={<AdminDatasetMetadata />} />
+            <Route path="upload/preview" element={<AdminDatasetPreview />} />
+            <Route path="upload/verification" element={<AdminDatasetVerification />} />
+            <Route path="upload/qa" element={<AdminDatasetQA />} />
+            <Route path="data" element={<AdminDataIngest />} />
             <Route path="publishing" element={<AdminPublishQueue />} />
             <Route path="conflicts" element={<AdminConflicts />} />
             <Route path="analytics" element={<AdminAnalytics />} />
@@ -273,8 +281,21 @@ function AppContent() {
             <Route path="approvals" element={<SuperAdminApprovals />} />
             <Route path="security" element={<SuperAdminSecurity /> }/>
             <Route path="data" element={<SuperAdminDataGovernance />}/>
+            <Route path="quality" element={<SuperAdminQualityAssurance />}/>
           </Route>
-        </Route>
+      </Route>
+
+      {/* Super Admin Routes */}
+      <Route element={<RequireSuperAdmin />}>
+          <Route path="/superadmin" element={<SuperAdminLayout />} >
+            <Route index element={<SuperAdminDashboard />} />
+            <Route path="admins" element={<SuperAdminAdmins />} />
+            <Route path="approvals" element={<SuperAdminApprovals />} />
+            <Route path="security" element={<SuperAdminSecurity /> }/>
+            <Route path="data" element={<SuperAdminDataGovernance />}/>
+            <Route path="quality" element={<SuperAdminQualityAssurance />}/>
+          </Route>
+      </Route>
 
       
       <Route

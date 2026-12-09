@@ -183,11 +183,11 @@ function MediaDetails() {
       {imageUrl && (
         <div className="mx-auto mt-10 max-w-5xl px-5 sm:px-8 lg:px-12">
           <figure>
-            <div className="overflow-hidden rounded-xl bg-[#E7ECEF] shadow-sm">
+            <div className="aspect-4/3 overflow-hidden rounded-xl bg-[#E7ECEF] shadow-sm sm:aspect-video">
               <img
                 src={imageUrl}
                 alt={report.title}
-                className="block max-h-155 min-h-155 w-full object-cover object-center"
+                className="h-full w-full object-cover object-center"
               />
             </div>
 
@@ -241,11 +241,12 @@ function MediaDetails() {
           
           {report.content ? (
             <div
-              className="
+              className="article-content
                 [&_h1]:mb-4 [&_h1]:mt-7 [&_h1]:text-3xl [&_h1]:font-bold [&_h1]:text-[#0B3C5D]
                 [&_h2]:mb-3 [&_h2]:mt-6 [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:text-[#0B3C5D]
                 [&_h3]:mb-2 [&_h3]:mt-5 [&_h3]:text-xl [&_h3]:font-semibold [&_h3]:text-[#0B3C5D]
                 [&_p]:mb-4 [&_p]:text-[16px] [&_p]:leading-8 [&_p]:text-gray-700
+                [&_p]:text-justify
                 [&_a]:text-blue-700 [&_a]:underline
                 [&_ul]:list-disc [&_ul]:pl-6
                 [&_ol]:list-decimal [&_ol]:pl-6

@@ -1133,85 +1133,95 @@ function SuperAdminDataGovernance() {
                                     </p>
                                 </div>
 
-                                <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-                                    {paginatedDatasets.map((dataset) => (
-                                        <div
-                                            key={dataset.id}
-                                            className="rounded-xl border border-slate-200 bg-white p-5 transition hover:border-slate-300 hover:shadow-sm"
-                                        >
-                                            <div className="mb-4">
-                                                <h4 className="font-semibold leading-6 text-[#0B3C5D]">
-                                                    {dataset.title ||
-                                                        dataset.dataset_name ||
-                                                        "Untitled dataset"}
-                                                </h4>
+                                <div className="overflow-x-auto rounded-xl border border-slate-200">
+                                    <table className="w-full min-w-300 table-fixed text-left">
+                                        <colgroup>
+                                            <col className="w-[22%]" />
+                                            <col className="w-[22%]" />
+                                            <col className="w-[12%]" />
+                                            <col className="w-[12%]" />
+                                            <col className="w-[12%]" />
+                                            <col className="w-[10%]" />
+                                            <col className="w-[10%]" />
+                                        </colgroup>
 
-                                                {dataset.qa_reference && (
-                                                    <p className="mt-1 text-xs text-slate-400">
-                                                        QA Reference: {dataset.qa_reference}
-                                                    </p>
-                                                )}
-                                            </div>
+                                        <thead className="bg-slate-50">
+                                            <tr>
+                                                {[
+                                                    "Dataset",
+                                                    "Publisher",
+                                                    "Reporting Period",
+                                                    "Geography",
+                                                    "Licence",
+                                                    "Last Verified",
+                                                    "Destinations",
+                                                ].map((heading) => (
+                                                    <th
+                                                        key={heading}
+                                                        className="px-4 py-4 text-xs font-semibold uppercase tracking-wide text-slate-500"
+                                                    >
+                                                        {heading}
+                                                    </th>
+                                                ))}
+                                            </tr>
+                                        </thead>
 
-                                            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                                                <div>
-                                                    <p className="text-xs font-medium uppercase tracking-wide text-slate-400">
-                                                        Publisher
-                                                    </p>
-                                                    <p className="mt-1 text-sm text-slate-700">
+                                        <tbody className="divide-y divide-slate-100">
+                                            {paginatedDatasets.map((dataset) => (
+                                                <tr
+                                                    key={dataset.id}
+                                                    className="transition hover:bg-slate-50/70"
+                                                >
+                                                    {/* Dataset */}
+                                                    <td className="wrap-break-word px-4 py-4">
+                                                        <p className="text-sm font-semibold leading-6 text-[#0B3C5D]">
+                                                            {dataset.title ||
+                                                                dataset.dataset_name ||
+                                                                "Untitled dataset"}
+                                                        </p>
+
+                                                        {dataset.qa_reference && (
+                                                            <p className="mt-1 text-xs text-slate-400">
+                                                                QA Reference: {dataset.qa_reference}
+                                                            </p>
+                                                        )}
+                                                    </td>
+
+                                                    {/* Publisher */}
+                                                    <td className="px-4 py-4 text-sm text-slate-700 wrap-anywhere">
                                                         {dataset.publisher || "Not provided"}
-                                                    </p>
-                                                </div>
+                                                    </td>
 
-                                                <div>
-                                                    <p className="text-xs font-medium uppercase tracking-wide text-slate-400">
-                                                        Reporting Period
-                                                    </p>
-                                                    <p className="mt-1 text-sm text-slate-700">
+                                                    {/* Reporting Period */}
+                                                    <td className="px-4 py-4 text-sm text-slate-700">
                                                         {formatYearRange(dataset.years)}
-                                                    </p>
-                                                </div>
+                                                    </td>
 
-                                                <div>
-                                                    <p className="text-xs font-medium uppercase tracking-wide text-slate-400">
-                                                        Geography
-                                                    </p>
-                                                    <p className="mt-1 text-sm text-slate-700">
+                                                    {/* Geography */}
+                                                    <td className="wrap-break-word px-4 py-4 text-sm text-slate-700">
                                                         {dataset.geography || "Not provided"}
-                                                    </p>
-                                                </div>
+                                                    </td>
 
-                                                <div>
-                                                    <p className="text-xs font-medium uppercase tracking-wide text-slate-400">
-                                                        Licence
-                                                    </p>
-                                                    <p className="mt-1 text-sm text-slate-700">
+                                                    {/* Licence */}
+                                                    <td className="wrap-break-word px-4 py-4 text-sm text-slate-700">
                                                         {formatMetadata(dataset.license)}
-                                                    </p>
-                                                </div>
+                                                    </td>
 
-                                                <div>
-                                                    <p className="text-xs font-medium uppercase tracking-wide text-slate-400">
-                                                        Last Verified
-                                                    </p>
-                                                    <p className="mt-1 text-sm text-slate-700">
+                                                    {/* Last Verified */}
+                                                    <td className="px-4 py-4 text-sm text-slate-700">
                                                         {formatDatasetDate(dataset.last_verified)}
-                                                    </p>
-                                                </div>
+                                                    </td>
 
-                                                <div>
-                                                    <p className="text-xs font-medium uppercase tracking-wide text-slate-400">
-                                                        Destinations
-                                                    </p>
-                                                    <div className="mt-1">
+                                                    {/* Destinations */}
+                                                    <td className="px-4 py-4">
                                                         <span className="inline-flex rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-[#0B3C5D]">
                                                             {getLiveDestinations(dataset)}
                                                         </span>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    ))}
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
                                 </div>
 
                                 {datasetsTotalPages > 1 && (() => {
