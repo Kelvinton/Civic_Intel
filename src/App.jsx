@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { lazy, Suspense, useEffect, useRef } from "react";
 import {
   BrowserRouter,
   Routes,
@@ -11,49 +11,55 @@ import {
 import ScrollToTop from "./components/ScrollToTop.jsx";
 
 import Layout from "./components/layout/Layout.jsx";
-import Home from "./pages/Home.jsx";
-import Health from "./pages/Health.jsx";
-import Education from "./pages/Education.jsx";
-import Governance from "./pages/Governance.jsx";
-import States from "./pages/States.jsx";
-import StateDetails from "./pages/StatesDetail.jsx";
-import AuthPage from "./pages/AuthPage.jsx";
-import VerifyEmail from "./pages/VerifyEmail.jsx";
-import Explore from "./pages/Explore.jsx";
-import CompareResults from "./pages/CompareResults.jsx";
-import SourcesAndMethods from "./pages/SourceAndMethods.jsx";
 import { useAuth } from "./context/AuthContext.jsx";
-import Media from "./pages/Media.jsx";
-import MediaDetails from "./pages/MediaDetails.jsx";
-import Account from "./pages/Account.jsx";
-import FAQ from "./pages/FAQ.jsx";
-import VoterEducation from "./pages/VoterEducation.jsx";
+
+const Home = lazy(() => import("./pages/Home.jsx"));
+const Health = lazy(() => import("./pages/Health.jsx"));
+const Education = lazy(() => import("./pages/Education.jsx"));
+const Governance = lazy(() => import("./pages/Governance.jsx"));
+const States = lazy(() => import("./pages/States.jsx"));
+const StateDetails = lazy(() => import("./pages/StatesDetail.jsx"));
+const AuthPage = lazy(() => import("./pages/AuthPage.jsx"));
+const VerifyEmail = lazy(() => import("./pages/VerifyEmail.jsx"));
+const Explore = lazy(() => import("./pages/Explore.jsx"));
+const CompareResults = lazy(() => import("./pages/CompareResults.jsx"));
+const SourcesAndMethods = lazy(() => import("./pages/SourceAndMethods.jsx"));
+const Media = lazy(() => import("./pages/Media.jsx"));
+const MediaDetails = lazy(() => import("./pages/MediaDetails.jsx"));
+const Account = lazy(() => import("./pages/Account.jsx"));
+const FAQ = lazy(() => import("./pages/FAQ.jsx"));
+const VoterEducation = lazy(() => import("./pages/VoterEducation.jsx"));
 
 // Admin Imports
 import AdminLayout from "./components/admin/AdminLayout.jsx";
-import AdminDashboard from "./pages/admin/AdminDashboard.jsx";
-import AdminDataIngest from "./pages/admin/AdminDataIngest.jsx";
-import AdminDatasetUpload from "./pages/admin/AdminDatasetUpload.jsx";
-import AdminDatasetMetadata from "./pages/admin/AdminDatasetMetadata.jsx";
-import AdminDatasetPreview from "./pages/admin/AdminDatasetPreview.jsx";
-import AdminDatasetVerification from "./pages/admin/AdminDatasetVerification.jsx";
-import AdminDatasetQA from "./pages/admin/AdminDatasetQA.jsx";
-import AdminDatasetPublish from "./pages/admin/AdminDatasetPublish.jsx";
-import AdminPublishQueue from "./pages/admin/AdminPublishQueue.jsx";
-import AdminConflicts from "./pages/admin/AdminConflicts.jsx";
-import AdminAnalytics from "./pages/admin/AdminAnalytics.jsx";
-import AdminPolls from "./pages/admin/AdminPolls.jsx";
-import AdminContent from "./pages/admin/AdminContent.jsx";
-import AdminSettings from "./pages/admin/AdminSettings.jsx";
+const AdminDashboard = lazy(() => import("./pages/admin/AdminDashboard.jsx"));
+const AdminDataIngest = lazy(() => import("./pages/admin/AdminDataIngest.jsx"));
+const AdminDatasetUpload = lazy(() => import("./pages/admin/AdminDatasetUpload.jsx"));
+const AdminDatasetMetadata = lazy(() => import("./pages/admin/AdminDatasetMetadata.jsx"));
+const AdminDatasetPreview = lazy(() => import("./pages/admin/AdminDatasetPreview.jsx"));
+const AdminDatasetVerification = lazy(() => import("./pages/admin/AdminDatasetVerification.jsx"));
+const AdminDatasetQA = lazy(() => import("./pages/admin/AdminDatasetQA.jsx"));
+const AdminDatasetPublish = lazy(() => import("./pages/admin/AdminDatasetPublish.jsx"));
+const AdminPublishQueue = lazy(() => import("./pages/admin/AdminPublishQueue.jsx"));
+const AdminConflicts = lazy(() => import("./pages/admin/AdminConflicts.jsx"));
+const AdminAnalytics = lazy(() => import("./pages/admin/AdminAnalytics.jsx"));
+const AdminPolls = lazy(() => import("./pages/admin/AdminPolls.jsx"));
+const AdminContent = lazy(() => import("./pages/admin/AdminContent.jsx"));
+const AdminSettings = lazy(() => import("./pages/admin/AdminSettings.jsx"));
 
 //Super Admin Imports
 import SuperAdminLayout from "./components/superadmin/SuperAdminLayout.jsx";
-import SuperAdminDashboard from "./pages/superadmin/SuperAdminDashboard.jsx";
-import SuperAdminAdmins from "./pages/superadmin/SuperAdminAdmins.jsx";
-import SuperAdminApprovals from "./pages/superadmin/SuperAdminApprovals.jsx";
-import SuperAdminSecurity from "./pages/superadmin/SuperAdminSecurity";
-import SuperAdminDataGovernance from "./pages/superadmin/SuperAdminDataGovernance.jsx";
-import SuperAdminQualityAssurance from "./pages/superadmin/SuperAdminQualityAssurance.jsx";
+const SuperAdminDashboard = lazy(() => import("./pages/superadmin/SuperAdminDashboard.jsx"));
+const SuperAdminAdmins = lazy(() => import("./pages/superadmin/SuperAdminAdmins.jsx"));
+const SuperAdminUsers = lazy(() => import("./pages/superadmin/SuperAdminUsers.jsx"));
+const SuperAdminApprovals = lazy(() => import("./pages/superadmin/SuperAdminApprovals.jsx"));
+const SuperAdminSecurity = lazy(() => import("./pages/superadmin/SuperAdminSecurity"));
+const SuperAdminDataGovernance = lazy(() => import("./pages/superadmin/SuperAdminDataGovernance.jsx"));
+const SuperAdminQualityAssurance = lazy(() => import("./pages/superadmin/SuperAdminQualityAssurance.jsx"));
+const SuperAdminMedia = lazy(() => import("./pages/superadmin/SuperAdminMedia.jsx"));
+const SuperAdminAnalytics = lazy(() => import("./pages/superadmin/SuperAdminAnalytics.jsx"));
+const SuperAdminAudit = lazy(() => import("./pages/superadmin/SuperAdminAudit.jsx"));
+const SuperAdminSettings = lazy(() => import("./pages/superadmin/SuperAdminSettings.jsx"));
 
 // Protect only routes that require authentication.
 function RequireAuth() {
@@ -167,142 +173,161 @@ function AppContent() {
   }, [location.pathname]);
 
   return (
-    <Routes>
-      {/* Authentication pages */}
-      <Route path="/login"
-        element={
-          <AuthPage
-            mode="login"
-            isLoggedIn={isLoggedIn}
-            onLogin={login}
-            onSignup={signup}
-          />
-        }
-      />
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen items-center justify-center text-[#0B3C5D]">
+          Loading page...
+        </div>
+      }
+    >
 
-      <Route
-        path="/signup"
-        element={
-          <AuthPage
-            mode="signup"
-            isLoggedIn={isLoggedIn}
-            onLogin={login}
-            onSignup={signup}
-          />
-        }
-      />
+      <Routes>
+        {/* Authentication pages */}
+        <Route path="/login"
+          element={
+            <AuthPage
+              mode="login"
+              isLoggedIn={isLoggedIn}
+              onLogin={login}
+              onSignup={signup}
+            />
+          }
+        />
 
-      <Route
-        path="/verify-email"
-        element={<VerifyEmail />}
-      />
+        <Route
+          path="/signup"
+          element={
+            <AuthPage
+              mode="signup"
+              isLoggedIn={isLoggedIn}
+              onLogin={login}
+              onSignup={signup}
+            />
+          }
+        />
 
-      <Route
-        path="/forgot-password"
-        element={<Navigate to="/login" replace />}
-      />
+        <Route
+          path="/verify-email"
+          element={<VerifyEmail />}
+        />
 
-      {/* Public platform pages */}
-      <Route
-        element={
-          <Layout
-            isLoggedIn={isLoggedIn}
-            onLogout={logout}
-          />
-        }
-      >
+        <Route
+          path="/forgot-password"
+          element={<Navigate to="/login" replace />}
+        />
 
-        <Route path="/" element={<Home />} />
-        <Route path="/profile" element={<Account />} />
-        <Route path="/health" element={<Health />} />
-        <Route path="/education" element={<Education />} />
-        <Route path="/states" element={<States />} />
-        <Route path="/states/:stateSlug" element={<StateDetails />} />
-        <Route path="/explore" element={<Explore />} />
-        <Route path="/compare-results" element={<CompareResults />} />
-        <Route path="/sources-and-methods" element={<SourcesAndMethods />} />
-        <Route path="/governance" element={<Governance />} />
-        <Route path="/media" element={<Media />} />
-        <Route path="/faq" element={<FAQ />} />
-        <Route path="/voter-education" element={<VoterEducation />} />
-        <Route path="/media/:mediaId" element={<MediaDetails />} />
-        
-      </Route>
+        {/* Public platform pages */}
+        <Route
+          element={
+            <Layout
+              isLoggedIn={isLoggedIn}
+              onLogout={logout}
+            />
+          }
+        >
 
-      
-      {/* Administration Preview Routes */}
-      <Route element={<RequireAdmin />}>
-        <Route path="/admin-preview" element={<AdminLayout />}>
-          <Route index element={<AdminDashboard />} />
-          <Route path="data" element={<AdminDataIngest />} />
-          <Route path="upload" element={<AdminDatasetUpload />} />
-          <Route path="upload/metadata" element={<AdminDatasetMetadata />} />
-          <Route path="upload/preview" element={<AdminDatasetPreview />} />
-          <Route path="upload/verification" element={<AdminDatasetVerification />} />
-          <Route path="upload/qa" element={<AdminDatasetQA />} />
-          <Route path="upload/publish" element={<AdminDatasetPublish />} />
-          <Route path="publishing" element={<AdminPublishQueue />} />
-          <Route path="conflicts" element={<AdminConflicts />} />
-          <Route path="analytics" element={<AdminAnalytics />} />
-          <Route path="polls" element={<AdminPolls />} />
-          <Route path="content" element={<AdminContent />} />
-          <Route path="settings" element={<AdminSettings />} />
-          
+          <Route path="/" element={<Home />} />
+          <Route path="/profile" element={<Account />} />
+          <Route path="/health" element={<Health />} />
+          <Route path="/education" element={<Education />} />
+          <Route path="/states" element={<States />} />
+          <Route path="/states/:stateSlug" element={<StateDetails />} />
+          <Route path="/explore" element={<Explore />} />
+          <Route path="/compare-results" element={<CompareResults />} />
+          <Route path="/sources-and-methods" element={<SourcesAndMethods />} />
+          <Route path="/governance" element={<Governance />} />
+          <Route path="/media" element={<Media />} />
+          <Route path="/faq" element={<FAQ />} />
+          <Route path="/voter-education" element={<VoterEducation />} />
+          <Route path="/media/:mediaId" element={<MediaDetails />} />
+
         </Route>
-      </Route>
-     
-      {/* Administration Routes */}
-      <Route element={<RequireAdmin />}>
-          <Route path="/admin" element={<AdminLayout />}>
+
+
+        {/* Administration Preview Routes */}
+        <Route element={<RequireAdmin />}>
+          <Route path="/admin-preview" element={<AdminLayout />}>
             <Route index element={<AdminDashboard />} />
+            <Route path="data" element={<AdminDataIngest />} />
             <Route path="upload" element={<AdminDatasetUpload />} />
             <Route path="upload/metadata" element={<AdminDatasetMetadata />} />
             <Route path="upload/preview" element={<AdminDatasetPreview />} />
             <Route path="upload/verification" element={<AdminDatasetVerification />} />
             <Route path="upload/qa" element={<AdminDatasetQA />} />
-            <Route path="data" element={<AdminDataIngest />} />
+            <Route path="upload/publish" element={<AdminDatasetPublish />} />
             <Route path="publishing" element={<AdminPublishQueue />} />
             <Route path="conflicts" element={<AdminConflicts />} />
             <Route path="analytics" element={<AdminAnalytics />} />
             <Route path="polls" element={<AdminPolls />} />
             <Route path="content" element={<AdminContent />} />
             <Route path="settings" element={<AdminSettings />} />
-          </Route>
-      </Route>
 
-      {/* Super Admin Preview Routes */}
-      <Route element={<RequireSuperAdmin />}>
-          <Route
-            path="/superadmin-preview"
-            element={<SuperAdminLayout />}
-          >
-            <Route index element={<SuperAdminDashboard />} />
-            <Route path="admins" element={<SuperAdminAdmins />} />
-            <Route path="approvals" element={<SuperAdminApprovals />} />
-            <Route path="security" element={<SuperAdminSecurity /> }/>
-            <Route path="data" element={<SuperAdminDataGovernance />}/>
-            <Route path="quality" element={<SuperAdminQualityAssurance />}/>
           </Route>
-      </Route>
+        </Route>
 
-      {/* Super Admin Routes */}
-      <Route element={<RequireSuperAdmin />}>
-          <Route path="/superadmin" element={<SuperAdminLayout />} >
-            <Route index element={<SuperAdminDashboard />} />
-            <Route path="admins" element={<SuperAdminAdmins />} />
-            <Route path="approvals" element={<SuperAdminApprovals />} />
-            <Route path="security" element={<SuperAdminSecurity /> }/>
-            <Route path="data" element={<SuperAdminDataGovernance />}/>
-            <Route path="quality" element={<SuperAdminQualityAssurance />}/>
-          </Route>
-      </Route>
+        {/* Administration Routes */}
+        <Route element={<RequireAdmin />}>
+            <Route path="/admin" element={<AdminLayout />}>
+              <Route index element={<AdminDashboard />} />
+              <Route path="upload" element={<AdminDatasetUpload />} />
+              <Route path="upload/metadata" element={<AdminDatasetMetadata />} />
+              <Route path="upload/preview" element={<AdminDatasetPreview />} />
+              <Route path="upload/verification" element={<AdminDatasetVerification />} />
+              <Route path="upload/qa" element={<AdminDatasetQA />} />
+              <Route path="data" element={<AdminDataIngest />} />
+              <Route path="publishing" element={<AdminPublishQueue />} />
+              <Route path="conflicts" element={<AdminConflicts />} />
+              <Route path="analytics" element={<AdminAnalytics />} />
+              <Route path="polls" element={<AdminPolls />} />
+              <Route path="content" element={<AdminContent />} />
+              <Route path="settings" element={<AdminSettings />} />
+            </Route>
+        </Route>
 
-      
-      <Route
+        {/* Super Admin Preview Routes */}
+        <Route element={<RequireSuperAdmin />}>
+            <Route
+              path="/superadmin-preview"
+              element={<SuperAdminLayout />}
+            >
+              <Route index element={<SuperAdminDashboard />} />
+              <Route path="admins" element={<SuperAdminAdmins />} />
+              <Route path="users" element={<SuperAdminUsers />} />
+              <Route path="approvals" element={<SuperAdminApprovals />} />
+              <Route path="security" element={<SuperAdminSecurity /> }/>
+              <Route path="data" element={<SuperAdminDataGovernance />}/>
+              <Route path="quality" element={<SuperAdminQualityAssurance />}/>
+              <Route path="media" element={<SuperAdminMedia />} />
+              <Route path="analytics" element={<SuperAdminAnalytics />} />
+              <Route path="audit" element={<SuperAdminAudit />} />
+              <Route path="settings" element={<SuperAdminSettings />} />
+            </Route>
+        </Route>
+
+        {/* Super Admin Routes */}
+        <Route element={<RequireSuperAdmin />}>
+            <Route path="/superadmin" element={<SuperAdminLayout />} >
+              <Route index element={<SuperAdminDashboard />} />
+              <Route path="admins" element={<SuperAdminAdmins />} />
+              <Route path="users" element={<SuperAdminUsers />} />
+              <Route path="approvals" element={<SuperAdminApprovals />} />
+              <Route path="security" element={<SuperAdminSecurity /> }/>
+              <Route path="data" element={<SuperAdminDataGovernance />}/>
+              <Route path="quality" element={<SuperAdminQualityAssurance />}/>
+              <Route path="media" element={<SuperAdminMedia />} />
+              <Route path="analytics" element={<SuperAdminAnalytics />} />
+              <Route path="audit" element={<SuperAdminAudit />} />
+              <Route path="settings" element={<SuperAdminSettings />} />
+            </Route>
+        </Route>
+
+
+        <Route
         path="*"
         element={<Navigate to="/" replace />}
-      />
-    </Routes>
+        />
+      </Routes>
+    </Suspense>
   );
 }
 

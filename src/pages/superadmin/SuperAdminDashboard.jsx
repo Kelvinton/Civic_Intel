@@ -1,8 +1,9 @@
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   apiRequest,
   healthRequest,
+  getAuditLog,
 } from "../../api/api.js";
 
 import {
@@ -11,6 +12,7 @@ import {
   Database,
   ShieldCheck,
   AlertTriangle,
+  RefreshCw,
 } from "lucide-react";
 
 const overviewCards = [
@@ -37,15 +39,54 @@ const overviewCards = [
 ];
 
 function SuperAdminDashboard() {
+  const [refreshing, setRefreshing] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
+  const refreshPendingCountRef = useRef(0);
+  const finishRefreshRequest = () => {
+    if (refreshPendingCountRef.current > 0) {
+      refreshPendingCountRef.current -= 1;
+
+      if (refreshPendingCountRef.current === 0) {
+        setRefreshing(false);
+      }
+    }
+  };
+
+  const handleRefresh = () => {
+    if (refreshing) return;
+
+    refreshPendingCountRef.current = 8;
+    setRefreshing(true);
+    setRefreshKey((prev) => prev + 1);
+  };
 
   const [publishedSummary, setPublishedSummary] = useState([]);
   const [summaryLoading, setSummaryLoading] = useState(true);
   const [summaryError, setSummaryError] = useState("");
 
   const [totalAdmins, setTotalAdmins] = useState(0);
+
+  const [totalAdminsLoading, setTotalAdminsLoading] = useState(true);
+  const [totalAdminsError, setTotalAdminsError] = useState("");
+
+  const [totalUsers, setTotalUsers] = useState(0);
+  const [totalUsersLoading, setTotalUsersLoading] = useState(true);
+  const [totalUsersError, setTotalUsersError] = useState("");
+
   const [totalDatasets, setTotalDatasets] = useState(0);
+  const [totalDatasetsLoading, setTotalDatasetsLoading] = useState(true);
+  const [totalDatasetsError, setTotalDatasetsError] = useState("");
+
+
+
+  const [datasets, setDatasets] = useState([]);
+  const [datasetsLoading, setDatasetsLoading] = useState(true);
+  const [datasetsError, setDatasetsError] = useState("");
   const [totalPendingApprovals, setTotalPendingApprovals] = useState(0);
   const [totalOpenConflicts, setTotalOpenConflicts] = useState(0);
+
+  const [openConflictsLoading, setOpenConflictsLoading] = useState(true);
+  const [openConflictsError, setOpenConflictsError] = useState("");
 
   const [apiHealth, setApiHealth] = useState(null);
   const [databaseHealth, setDatabaseHealth] = useState(null);
@@ -53,10 +94,25 @@ function SuperAdminDashboard() {
   const [healthError, setHealthError] = useState("");
 
   const [pendingApprovalItems, setPendingApprovalItems] = useState([]);
+  const [pendingApprovalLoading, setPendingApprovalLoading] = useState(true);
+  const [pendingApprovalError, setPendingApprovalError] = useState("");
 
-  const [platformActivity, setPlatformActivity] = useState([]);
-  const [activityLoading, setActivityLoading] = useState(true);
-  const [activityError, setActivityError] = useState("");
+
+
+  const [auditLogs, setAuditLogs] = useState([]);
+  const [auditLogsLoading, setAuditLogsLoading] = useState(true);
+  const [auditLogsError, setAuditLogsError] = useState("");
+
+  const platformActivity = auditLogs;
+
+  const adminActivity = auditLogs.filter(
+    (log) =>
+      log.actor?.role === "admin" ||
+      log.actor?.role === "super_admin"
+  ).slice(0, 5);
+
+  const adminActivityLoading = auditLogsLoading;
+  const adminActivityError = auditLogsError;
 
   useEffect(() => {
     let isMounted = true;
@@ -80,41 +136,55 @@ function SuperAdminDashboard() {
       } finally {
         if (isMounted) {
           setSummaryLoading(false);
+          finishRefreshRequest();
         }
       }
     }
+
 
     loadPublishedSummary();
 
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [refreshKey]);
 
   useEffect(() => {
     let isMounted = true;
 
     async function loadAdminCount() {
-        try {
-            const [adminsData, superAdminsData] = await Promise.all([
-                apiRequest("/admins?role=admin&limit=100&offset=0"),
-                apiRequest("/admins?role=super_admin&limit=100&offset=0"),
-            ]);
+      try {
+        setTotalAdminsLoading(true);
+        setTotalAdminsError("");
 
-            if (isMounted) {
-                const admins = Array.isArray(adminsData)
-                    ? adminsData
-                    : [];
+        const [adminsData, superAdminsData] = await Promise.all([
+          apiRequest("/admins?role=admin&limit=100&offset=0"),
+          apiRequest("/admins?role=super_admin&limit=100&offset=0"),
+        ]);
 
-                const superAdmins = Array.isArray(superAdminsData)
-                    ? superAdminsData
-                    : [];
+        if (isMounted) {
+          const admins = Array.isArray(adminsData)
+            ? adminsData
+            : [];
 
-                setTotalAdmins(admins.length + superAdmins.length);
-            }
-        } catch (err) {
-            console.error("Unable to load admin count:", err);
+          const superAdmins = Array.isArray(superAdminsData)
+            ? superAdminsData
+            : [];
+
+          setTotalAdmins(admins.length + superAdmins.length);
         }
+      } catch (err) {
+        if (isMounted) {
+          setTotalAdminsError(
+            err.message || "Unable to load admin count."
+          );
+        }
+      } finally {
+        if (isMounted) {
+          setTotalAdminsLoading(false);
+          finishRefreshRequest();
+        }
+      }
     }
 
     loadAdminCount();
@@ -122,20 +192,40 @@ function SuperAdminDashboard() {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [refreshKey]);
 
   useEffect(() => {
     let isMounted = true;
 
     async function loadDatasetCount() {
       try {
+        setTotalDatasetsLoading(true);
+        setTotalDatasetsError("");
+        setDatasetsLoading(true);
+        setDatasetsError("");
+
         const data = await apiRequest("/datasets?limit=100&offset=0");
 
         if (isMounted) {
           setTotalDatasets(data.total ?? data.items?.length ?? 0);
+          setDatasets(data.items || []);
         }
       } catch (err) {
-        console.error("Unable to load dataset count:", err);
+        if (isMounted) {
+          setTotalDatasetsError(
+            err.message || "Unable to load dataset count."
+          );
+
+          setDatasetsError(
+            err.message || "Unable to load recent datasets."
+          );
+        }
+      } finally {
+        if (isMounted) {
+          setTotalDatasetsLoading(false);
+          setDatasetsLoading(false);
+        }
+        finishRefreshRequest();
       }
     }
 
@@ -144,13 +234,52 @@ function SuperAdminDashboard() {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [refreshKey]);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    async function loadUserCount() {
+      try {
+        setTotalUsersLoading(true);
+        setTotalUsersError("");
+
+        const data = await apiRequest("/users?limit=1&offset=0");
+
+        if (isMounted) {
+          setTotalUsers(data.total ?? 0);
+        }
+      } catch (err) {
+        if (isMounted) {
+          setTotalUsersError(
+            err.message || "Unable to load registered users."
+          );
+        }
+      } finally {
+        if (isMounted) {
+          setTotalUsersLoading(false);
+          finishRefreshRequest();
+        }
+      }
+    }
+
+    loadUserCount();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [refreshKey]);
+
+
 
   useEffect(() => {
     let isMounted = true;
 
     async function loadPendingApprovals() {
       try {
+        setPendingApprovalLoading(true);
+        setPendingApprovalError("");
+
         const data = await apiRequest("/indicator-review");
 
         if (isMounted) {
@@ -160,7 +289,16 @@ function SuperAdminDashboard() {
           setTotalPendingApprovals(items.length);
         }
       } catch (err) {
-        console.error("Unable to load pending approvals:", err);
+        if (isMounted) {
+          setPendingApprovalError(
+            err.message || "Unable to load pending approvals."
+          );
+        }
+      } finally {
+        if (isMounted) {
+          setPendingApprovalLoading(false);
+          finishRefreshRequest();
+        }
       }
     }
 
@@ -169,20 +307,32 @@ function SuperAdminDashboard() {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [refreshKey]);
 
   useEffect(() => {
     let isMounted = true;
 
     async function loadOpenConflicts() {
       try {
+        setOpenConflictsLoading(true);
+        setOpenConflictsError("");
+
         const data = await apiRequest("/analytics/summary");
 
         if (isMounted) {
           setTotalOpenConflicts(data.conflicts?.open ?? 0);
         }
       } catch (err) {
-        console.error("Unable to load open conflicts:", err);
+        if (isMounted) {
+          setOpenConflictsError(
+            err.message || "Unable to load open conflicts."
+          );
+        }
+      } finally {
+        if (isMounted) {
+          setOpenConflictsLoading(false);
+          finishRefreshRequest();
+        }
       }
     }
 
@@ -191,7 +341,7 @@ function SuperAdminDashboard() {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [refreshKey]);
 
   useEffect(() => {
     let isMounted = true;
@@ -227,6 +377,7 @@ function SuperAdminDashboard() {
       }
 
       setHealthLoading(false);
+      finishRefreshRequest();
     }
 
     loadSystemHealth();
@@ -234,118 +385,99 @@ function SuperAdminDashboard() {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [refreshKey]);
+
+
 
   useEffect(() => {
     let isMounted = true;
 
-    async function loadPlatformActivity() {
+    const loadAdminActivity = async () => {
       try {
-        setActivityLoading(true);
-        setActivityError("");
+        setAuditLogsLoading(true);
+        setAuditLogsError("");
 
-        const data = await apiRequest("/datasets?limit=100&offset=0");
+        const response = await getAuditLog({
+          limit: 50,
+          offset: 0,
+        });
 
         if (isMounted) {
-          const datasets = data.items ?? [];
-
-          setPlatformActivity(datasets);
+          setAuditLogs(response.items || []);
         }
-      } catch (err) {
+      } catch (error) {
         if (isMounted) {
-          setActivityError(
-            err.message || "Unable to load platform activity."
+          setAuditLogsError(
+            error.message || "Failed to load activity."
           );
         }
       } finally {
         if (isMounted) {
-          setActivityLoading(false);
+          setAuditLogsLoading(false);
+          finishRefreshRequest();
         }
-      }
-    }
 
-    loadPlatformActivity();
+      }
+    };
+
+    loadAdminActivity();
 
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [refreshKey]);
 
-  const activityEvents = platformActivity.flatMap((dataset) => {
-    const events = [];
-
-    // Dataset submitted
-    if (dataset.created_at) {
-      events.push({
-        id: `${dataset.id}-submitted`,
-        type: "submitted",
-        title: "Dataset submitted",
-        description: dataset.title,
-        user: dataset.submitted_by || "Unknown user",
-        date: dataset.created_at,
-      });
-    }
-
-    // Dataset approved or reviewed
-    if (dataset.reviewed_at) {
-      events.push({
-        id: `${dataset.id}-reviewed`,
-        type: dataset.status,
-        title:
-          dataset.status === "approved"
-            ? "Dataset approved"
-            : dataset.status === "rejected"
-              ? "Dataset rejected"
-              : "Dataset reviewed",
-        description: dataset.title,
-        user: dataset.reviewed_by || "Unknown reviewer",
-        date: dataset.reviewed_at,
-      });
-    }
-
-    // Dataset updated
-    if (
-      dataset.updated_at &&
-      dataset.updated_at !== dataset.created_at &&
-      dataset.updated_at !== dataset.reviewed_at
-    ) {
-      events.push({
-        id: `${dataset.id}-updated`,
-        type: "updated",
-        title: "Dataset updated",
-        description: dataset.title,
-        user: dataset.reviewed_by || dataset.submitted_by || "Unknown user",
-        date: dataset.updated_at,
-      });
-    }
-
-    return events;
-  }).sort(
+  const activityEvents = platformActivity
+  .map((log) => ({
+    id: log.id,
+    title: log.action_label || log.action || "Platform activity",
+    type: log.area || "General",
+    description:
+      log.entity_label || log.entity_id || "No item details available",
+    user: log.actor?.name || "Unknown admin",
+    date: log.when,
+  }))
+  .sort(
     (a, b) => new Date(b.date) - new Date(a.date)
   );
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 sm:space-y-8">
       {/* Page heading */}
-      <div>
-        <h1 className="text-2xl font-semibold text-[#0B3C5D]">
-          Super Admin Dashboard
-        </h1>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-xl font-semibold text-[#0B3C5D] sm:text-2xl">
+            Super Admin Dashboard
+          </h1>
 
-        <p className="mt-2 text-sm text-gray-500">
-          Monitor, manage and oversee the CivicIntel platform.
-        </p>
+          <p className="mt-2 text-sm text-gray-500">
+            Monitor, manage and oversee the CivicIntel platform.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={handleRefresh}
+          disabled={refreshing}
+          className="inline-flex items-center justify-center gap-2 self-start rounded-lg bg-[#0B3C5D] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#124F75] disabled:cursor-not-allowed disabled:opacity-60 sm:self-auto"
+        >
+          <RefreshCw
+            size={16}
+            className={refreshing ? "animate-spin" : ""}
+          />
+          {refreshing ? "Refreshing..." : "Refresh"}
+        </button>
       </div>
 
       {/* Overview cards */}
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 sm:gap-5 xl:grid-cols-3 2xl:grid-cols-5">
         {overviewCards.map((card) => {
           const Icon = card.icon;
 
           return (
             <div
               key={card.title}
-              className="rounded-xl border border-gray-100 bg-white p-6 shadow-sm"
+              className="rounded-xl border border-gray-100 bg-white p-4 sm:p-6 shadow-sm"
             >
               <div className="flex items-center justify-between">
                 <p className="text-sm font-medium text-gray-500">
@@ -357,26 +489,58 @@ function SuperAdminDashboard() {
                 </div>
               </div>
 
-              <p className="mt-5 text-3xl font-semibold text-[#0B3C5D]">
+              <p className="mt-4 text-2xl font-semibold text-[#0B3C5D] sm:mt-5 sm:text-3xl">
                 {card.title === "Total Admins"
-                ? totalAdmins
-                : card.title === "Total Datasets"
-                  ? totalDatasets
+                ? totalAdminsLoading
+                  ? "..."
+                  : totalAdminsError
+                    ? "—"
+                    : totalAdmins
+                : card.title === "Total Users"
+                  ? totalUsersLoading
+                    ? "..."
+                    : totalUsersError
+                      ? "—"
+                      : totalUsers
+                  : card.title === "Total Datasets"
+                ? totalDatasetsLoading
+                  ? "..."
+                  : totalDatasetsError
+                    ? "—"
+                    : totalDatasets
                   : card.title === "Pending Approvals"
-                    ? totalPendingApprovals
+                    ? pendingApprovalLoading
+                      ? "..."
+                      : pendingApprovalError
+                        ? "—"
+                        : totalPendingApprovals
                     : card.title === "Open Conflicts"
-                      ? totalOpenConflicts
-                      : "—"}
+                    ? openConflictsLoading
+                      ? "..."
+                      : openConflictsError
+                        ? "—"
+                        : totalOpenConflicts
+                    : "—"}
               </p>
 
               <p className="mt-2 text-xs text-gray-400">
                 {card.title === "Total Admins"
-                ? "Registered platform administrators"
+                ? totalAdminsError
+                  ? "Unable to load admin count"
+                  : "Registered platform administrators"
                 : card.title === "Total Datasets"
-                  ? "Datasets in the platform"
-                  : card.title === "Pending Approvals"
-                    ? "Indicators awaiting approval"
-                    : "User accounts on the platform"}
+                ? totalDatasetsError
+                  ? "Unable to load dataset count"
+                  : "Datasets in the platform"
+                                : card.title === "Total Users"
+                ? totalUsersError
+                  ? "Unable to load registered users"
+                  : "Registered users on the platform"
+                : card.title === "Pending Approvals"
+                  ? "Indicators awaiting approval"
+                  : openConflictsError
+                  ? "Unable to load conflict count"
+                  : "Platform overview"}
               </p>
             </div>
           );
@@ -386,7 +550,7 @@ function SuperAdminDashboard() {
       {/* Dashboard sections */}
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
         {/* Pending approvals */}
-        <section className="rounded-xl border border-gray-100 bg-white p-6 shadow-sm">
+        <section className="rounded-xl border border-gray-100 bg-white p-4 sm:p-6 shadow-sm">
           <div>
             <h2 className="text-lg font-semibold text-[#0B3C5D]">
               Pending Approvals
@@ -397,7 +561,15 @@ function SuperAdminDashboard() {
             </p>
           </div>
 
-          {pendingApprovalItems.length === 0 ? (
+          {pendingApprovalLoading ? (
+            <p className="mt-6 text-sm text-gray-500">
+              Loading pending approvals...
+            </p>
+          ) : pendingApprovalError ? (
+            <p className="mt-6 text-sm text-red-500">
+              {pendingApprovalError}
+            </p>
+          ) : pendingApprovalItems.length === 0 ? (
             <p className="mt-6 text-sm text-gray-500">
               No indicators are currently awaiting approval.
             </p>
@@ -426,15 +598,24 @@ function SuperAdminDashboard() {
 
                   <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-xs text-gray-500">
                     <p>
-                      Proposed by: <span className="font-medium text-gray-700">{item.proposed_by}</span>
+                      Proposed by:{" "}
+                      <span className="font-medium text-gray-700">
+                        {item.proposed_by}
+                      </span>
                     </p>
 
                     <p>
-                      Values: <span className="font-medium text-gray-700">{item.value_count}</span>
+                      Values:{" "}
+                      <span className="font-medium text-gray-700">
+                        {item.value_count}
+                      </span>
                     </p>
 
                     <p>
-                      Unit: <span className="font-medium text-gray-700">{item.unit}</span>
+                      Unit:{" "}
+                      <span className="font-medium text-gray-700">
+                        {item.unit}
+                      </span>
                     </p>
                   </div>
                 </div>
@@ -443,21 +624,63 @@ function SuperAdminDashboard() {
           )}
         </section>
 
+
         {/* Admin activity */}
-        <section className="rounded-xl border border-gray-100 bg-white p-6 shadow-sm">
+        <section className="rounded-xl border border-gray-200 bg-white p-4 sm:p-6 shadow-sm">
           <div>
-            <h2 className="text-lg font-semibold text-[#0B3C5D]">
+            <h2 className="text-lg font-semibold text-gray-900">
               Admin Activity
             </h2>
-
-            <p className="mt-6 text-sm text-gray-500">
-              Admin activity logs are not yet available.
+            <p className="mt-1 text-sm text-gray-500">
+              Latest actions performed by administrators.
             </p>
           </div>
+
+          {adminActivityLoading ? (
+            <p className="mt-6 text-sm text-gray-500">
+              Loading admin activity...
+            </p>
+          ) : adminActivityError ? (
+            <p className="mt-6 text-sm text-red-600">
+              {adminActivityError}
+            </p>
+          ) : adminActivity.length === 0 ? (
+            <p className="mt-6 text-sm text-gray-500">
+              No admin activity recorded yet.
+            </p>
+          ) : (
+            <div className="mt-5 divide-y divide-gray-100">
+              {adminActivity.map((log) => (
+                <div key={log.id} className="py-4 first:pt-0 last:pb-0">
+                  <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between">
+                    <p className="text-sm font-medium text-gray-900">
+                      {log.action_label || log.action || "Admin action"}
+                    </p>
+
+                    <span className="text-xs text-gray-500">
+                      {log.when
+                        ? new Date(log.when).toLocaleString()
+                        : "Date unavailable"}
+                    </span>
+                  </div>
+
+                  <p className="mt-1 text-sm text-gray-600">
+                    {log.actor?.name || "Unknown admin"}
+                    {log.actor?.role ? ` · ${log.actor.role}` : ""}
+                  </p>
+
+                  <p className="mt-1 text-xs text-gray-500">
+                    {log.area || "General"}
+                    {log.entity_label ? ` · ${log.entity_label}` : ""}
+                  </p>
+                </div>
+              ))}
+            </div>
+          )}
         </section>
 
         {/* Platform data overview */}
-        <section className="rounded-xl border border-gray-100 bg-white p-6 shadow-sm">
+        <section className="rounded-xl border border-gray-100 bg-white p-4 sm:p-6 shadow-sm">
           <div>
             <h2 className="text-lg font-semibold text-[#0B3C5D]">
               Platform Data Overview
@@ -529,9 +752,9 @@ function SuperAdminDashboard() {
             </div>
           )}
         </section>
-        
+
         {/* System alerts */}
-        <section className="rounded-xl border border-gray-100 bg-white p-6 shadow-sm">
+        <section className="rounded-xl border border-gray-100 bg-white p-4 sm:p-6 shadow-sm">
           <div>
             <h2 className="text-lg font-semibold text-[#0B3C5D]">
               System Alerts
@@ -617,24 +840,24 @@ function SuperAdminDashboard() {
       </div>
 
       {/* Recent platform activity */}
-      <section className="rounded-xl border border-gray-100 bg-white p-6 shadow-sm">
+      <section className="rounded-xl border border-gray-100 bg-white p-4 sm:p-6 shadow-sm">
         <div>
           <h2 className="text-lg font-semibold text-[#0B3C5D]">
             Recent Platform Activity
           </h2>
 
           <p className="mt-1 text-sm text-gray-500">
-            Recent dataset submissions, reviews and updates.
+            Recent administrative actions across the CivicIntel platform.
           </p>
         </div>
 
-        {activityLoading ? (
+        {auditLogsLoading ? (
           <p className="mt-6 text-sm text-gray-500">
             Loading platform activity...
           </p>
-        ) : activityError ? (
+        ) : auditLogsError ? (
           <p className="mt-6 text-sm text-red-500">
-            {activityError}
+            {auditLogsError}
           </p>
         ) : activityEvents.length === 0 ? (
           <p className="mt-6 text-sm text-gray-500">
@@ -654,15 +877,7 @@ function SuperAdminDashboard() {
                     </h3>
 
                     <span
-                      className={`rounded-full px-2.5 py-1 text-xs font-medium ${
-                        event.type === "approved"
-                          ? "bg-green-50 text-green-700"
-                          : event.type === "rejected"
-                            ? "bg-red-50 text-red-700"
-                            : event.type === "submitted"
-                              ? "bg-amber-50 text-amber-700"
-                              : "bg-blue-50 text-blue-700"
-                      }`}
+                      className="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-medium text-blue-700"
                     >
                       {event.type}
                     </span>
@@ -688,6 +903,83 @@ function SuperAdminDashboard() {
           </div>
         )}
       </section>
+
+
+      {/* Recent Dataset Submissions */}
+      <section className="rounded-xl border border-gray-100 bg-white p-4 sm:p-6 shadow-sm">
+        <div>
+          <h2 className="text-lg font-semibold text-[#0B3C5D]">
+            Recent Dataset Submissions
+          </h2>
+
+          <p className="mt-1 text-sm text-gray-500">
+            Recently submitted datasets across the platform.
+          </p>
+        </div>
+
+        {datasetsLoading ? (
+          <p className="mt-6 text-sm text-gray-500">
+            Loading recent datasets...
+          </p>
+        ) : datasetsError ? (
+          <p className="mt-6 text-sm text-red-500">
+            {datasetsError}
+          </p>
+        ) : datasets.length === 0 ? (
+          <p className="mt-6 text-sm text-gray-500">
+            No datasets have been submitted yet.
+          </p>
+        ) : (
+          <div className="mt-6 overflow-x-auto">
+            <table className="w-full min-w-200">
+              <thead>
+                <tr className="border-b border-gray-100 text-xs uppercase tracking-wide text-gray-400">
+                  <th className="px-4 py-3 font-medium">Dataset</th>
+                  <th className="px-4 py-3 font-medium">Publisher</th>
+                  <th className="px-4 py-3 font-medium">Status</th>
+                  <th className="px-4 py-3 font-medium">Date Submitted</th>
+                </tr>
+              </thead>
+
+              <tbody className="divide-y divide-gray-100">
+                {datasets.slice(0, 5).map((dataset) => (
+                  <tr key={dataset.id} className="text-sm">
+                    <td className="px-4 py-4 font-medium text-[#0B3C5D]">
+                      {dataset.title || "Untitled dataset"}
+                    </td>
+
+                    <td className="px-4 py-4 text-gray-600">
+                      {dataset.publisher ||
+                        dataset.submitted_by ||
+                        "Unknown"}
+                    </td>
+
+                    <td className="px-4 py-4">
+                      <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-medium capitalize text-blue-700">
+                        {dataset.status || "Unknown"}
+                      </span>
+                    </td>
+
+                    <td className="px-4 py-4 text-gray-500">
+                      {dataset.created_at
+                        ? new Date(dataset.created_at).toLocaleDateString(
+                            "en-NG",
+                            {
+                              day: "numeric",
+                              month: "short",
+                              year: "numeric",
+                            }
+                          )
+                        : "Date unavailable"}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
     </div>
   );
 }

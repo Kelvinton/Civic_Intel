@@ -241,15 +241,37 @@ function MediaDetails() {
           
           {report.content ? (
             <div
+              lang="en"
               className="article-content
                 [&_h1]:mb-4 [&_h1]:mt-7 [&_h1]:text-3xl [&_h1]:font-bold [&_h1]:text-[#0B3C5D]
                 [&_h2]:mb-3 [&_h2]:mt-6 [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:text-[#0B3C5D]
                 [&_h3]:mb-2 [&_h3]:mt-5 [&_h3]:text-xl [&_h3]:font-semibold [&_h3]:text-[#0B3C5D]
-                [&_p]:mb-4 [&_p]:text-[16px] [&_p]:leading-8 [&_p]:text-gray-700
+                [&_p]:mb-4 [&_p]:text-[16px] [&_p]:leading-7 [&_p]:sm:leading-8 [&_p]:text-gray-700
                 [&_p]:text-justify
-                [&_a]:text-blue-700 [&_a]:underline
+                [&_p]:[text-justify:inter-word]
+                [&_p]:break-normal
+                [&_p]:wrap-normal
+                [&_a]:text-blue-700 [&_a]:underline [&_a]:break-all
                 [&_ul]:list-disc [&_ul]:pl-6
                 [&_ol]:list-decimal [&_ol]:pl-6
+                [&_table]:my-8
+[&_table]:w-full
+[&_table]:border-collapse
+[&_table]:text-sm
+[&_th]:border
+[&_th]:border-gray-300
+[&_th]:bg-[#0B3C5D]
+[&_th]:px-4
+[&_th]:py-3
+[&_th]:text-left
+[&_th]:font-semibold
+[&_th]:text-white
+[&_td]:border
+[&_td]:border-gray-300
+[&_td]:px-4
+[&_td]:py-3
+[&_td]:align-top
+[&_td]:text-gray-700
               "
               dangerouslySetInnerHTML={{ __html: report.content }}
             />

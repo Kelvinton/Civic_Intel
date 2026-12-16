@@ -1,19 +1,36 @@
 
 import { Outlet } from "react-router-dom";
+import { useState } from "react";
 
 import SuperAdminSideBar from "./SuperAdminSideBar.jsx";
 import SuperAdminHeader from "./SuperAdminHeader.jsx";
 
 function SuperAdminLayout() {
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   return (
     <div className="min-h-screen bg-[#F8FAFC]">
       {/* Sidebar */}
-      <SuperAdminSideBar />
+      <SuperAdminSideBar
+        isOpen={isSidebarOpen}
+        onClose={() => setIsSidebarOpen(false)}
+      />
+
+      {/* Mobile sidebar overlay */}
+      {isSidebarOpen && (
+        <button
+          type="button"
+          onClick={() => setIsSidebarOpen(false)}
+          className="fixed inset-0 z-40 bg-black/40 lg:hidden"
+          aria-label="Close navigation menu"
+        />
+      )}
 
       {/* Main area */}
-      <div className="min-h-screen pl-64.5">
+      <div className="min-h-screen pl-0 lg:pl-64.5">
         {/* Header */}
-        <SuperAdminHeader />
+        <SuperAdminHeader
+          onMenuClick={() => setIsSidebarOpen(true)}
+        />
 
         {/* Page content */}
         <main className="p-6 lg:p-8">
