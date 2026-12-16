@@ -1,0 +1,1 @@
+var e=`/assets/governance.hero-CqXfecLM.jpg`;export{e as t};
