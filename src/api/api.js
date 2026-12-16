@@ -387,3 +387,100 @@ export async function setResearchedSpotlight(state, payload) {
   );
 }
 
+
+export async function getAuditLog({
+  limit = 50,
+  offset = 0,
+  actor_id,
+  role,
+  action,
+  area,
+  entity_id,
+  actor,
+  since,
+  until,
+} = {}) {
+  const params = new URLSearchParams();
+
+  params.set("limit", String(limit));
+  params.set("offset", String(offset));
+
+  if (actor_id) params.set("actor_id", actor_id);
+  if (role) params.set("role", role);
+  if (action) params.set("action", action);
+  if (area) params.set("area", area);
+  if (entity_id) params.set("entity_id", entity_id);
+  if (actor) params.set("actor", actor);
+  if (since) params.set("since", since);
+  if (until) params.set("until", until);
+
+  return apiRequest(`/audit-log?${params.toString()}`);
+}
+
+export async function getAuditLogOptions() {
+  return apiRequest("/audit-log/options");
+}
+
+
+export async function exportAuditLog({
+  actor_id,
+  role,
+  action,
+  area,
+  entity_id,
+  actor,
+  since,
+  until,
+} = {}) {
+  const params = new URLSearchParams();
+
+  if (actor_id) params.set("actor_id", actor_id);
+  if (role) params.set("role", role);
+  if (action) params.set("action", action);
+  if (area) params.set("area", area);
+  if (entity_id) params.set("entity_id", entity_id);
+  if (actor) params.set("actor", actor);
+  if (since) params.set("since", since);
+  if (until) params.set("until", until);
+
+  const token = getAccessToken();
+
+  let response;
+
+  try {
+    response = await fetch(
+      `${API_BASE_URL}/audit-log/export?${params.toString()}`,
+      {
+        method: "GET",
+        credentials: "include",
+        headers: {
+          Accept: "*/*",
+          ...(token
+            ? { Authorization: `Bearer ${token}` }
+            : {}),
+        },
+      }
+    );
+  } catch {
+    throw new Error("Unable to connect to the server.");
+  }
+
+  if (!response.ok) {
+    let message = "Unable to export audit log.";
+
+    try {
+      const data = await response.json();
+      message =
+        data.detail?.[0]?.msg ||
+        data.detail ||
+        data.message ||
+        message;
+    } catch {
+      // Keep the default error message.
+    }
+
+    throw new Error(message);
+  }
+
+  return response.blob();
+}

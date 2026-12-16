@@ -52,6 +52,36 @@ html, body {
   color: #6b7280;
 }
 
+/* Published article tables */
+.article-content table {
+  width: 100% !important;
+  max-width: 100%;
+  border-collapse: collapse;
+  table-layout: auto;
+  margin: 24px 0;
+}
+
+.article-content th,
+.article-content td {
+  border: 1px solid #d1d5db !important;
+  padding: 12px 16px !important;
+  text-align: left;
+  vertical-align: top;
+}
+
+.article-content tr:first-child td {
+  font-weight: 700;
+}
+
+.article-content td p,
+.article-content th p {
+  margin: 0;
+}
+
+.article-content td {
+  line-height: 1.6;
+}
+
 /* Admin sidebar scrollbar */
 .admin-sidebar-scroll {
   scrollbar-width: thin;

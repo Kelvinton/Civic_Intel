@@ -5,12 +5,18 @@ function SuperAdminApprovals() {
     const [activeTab, setActiveTab] = useState("datasets");
 
     const [datasets, setDatasets] = useState([]);
+    const [totalPendingDatasets, setTotalPendingDatasets] = useState(0);
+
+    const [currentPage, setCurrentPage] = useState(1);
+    const datasetsPerPage = 20;
 
     const [indicators, setIndicators] = useState([]);
+    const [totalPendingIndicators, setTotalPendingIndicators] = useState(0);
     const [indicatorLoading, setIndicatorLoading] = useState(false);
     const [indicatorError, setIndicatorError] = useState("");
     const [selectedIndicators, setSelectedIndicators] = useState([]);
     const [indicatorSuccess, setIndicatorSuccess] = useState("");
+    const [approvalError, setApprovalError] = useState("");
     const [editingIndicator, setEditingIndicator] = useState(null);
     const [editLoading, setEditLoading] = useState(false);
     const [editError, setEditError] = useState("");
@@ -31,6 +37,26 @@ function SuperAdminApprovals() {
     const [actionLoading, setActionLoading] = useState(false);
     const [actionError, setActionError] = useState("");
     const [datasetSuccess, setDatasetSuccess] = useState("");
+
+    useEffect(() => {
+        if (!datasetSuccess) return;
+
+        const timeoutId = setTimeout(() => {
+            setDatasetSuccess("");
+        }, 1500);
+
+        return () => clearTimeout(timeoutId);
+    }, [datasetSuccess]);
+
+    useEffect(() => {
+        if (!indicatorSuccess) return;
+
+        const timeoutId = setTimeout(() => {
+            setIndicatorSuccess("");
+        }, 1500);
+
+        return () => clearTimeout(timeoutId);
+    }, [indicatorSuccess]);
 
     const [acknowledgeConflicts, setAcknowledgeConflicts] = useState(false);
 
@@ -64,12 +90,20 @@ function SuperAdminApprovals() {
             setError("");
 
             const response = await apiRequest(
-                "/datasets?status=pending_review&limit=100&offset=0"
+            `/datasets?status=pending_review&limit=${datasetsPerPage}&offset=${(currentPage - 1) * datasetsPerPage}`
             );
 
-            setDatasets(
-                Array.isArray(response.items) ? response.items : []
-            );
+            const items = Array.isArray(response?.items) ? response.items : [];
+
+            setDatasets(items);
+            setTotalPendingDatasets(response?.total ?? items.length);
+
+            const total = response?.total ?? items.length;
+            const totalPages = Math.max(1, Math.ceil(total / datasetsPerPage));
+
+            if (currentPage > totalPages) {
+                setCurrentPage(totalPages);
+            }
             } catch (err) {
             setError(
                 err.message || "Unable to load pending datasets."
@@ -81,9 +115,10 @@ function SuperAdminApprovals() {
                 setLoading(false);
             }
             }
-        },
-        []
+
+        }, [currentPage, datasetsPerPage]
     );
+
 
     const handleApproveDataset = async () => {
         if (!selectedDataset) return;
@@ -179,9 +214,14 @@ function SuperAdminApprovals() {
 
             const response = await apiRequest("/indicator-review");
 
-            const nextIndicators = Array.isArray(response) ? response : [];
+            const nextIndicators = Array.isArray(response)
+            ? response
+            : response.items || [];
 
             setIndicators(nextIndicators);
+            setTotalPendingIndicators(
+                Array.isArray(response) ? nextIndicators.length : response.total ?? nextIndicators.length
+            );
 
             setSelectedIndicators((previous) =>
                 previous.filter((key) =>
@@ -253,7 +293,7 @@ function SuperAdminApprovals() {
             setEditError(
                 err.message || "Unable to update this indicator."
             );
-            
+
         } finally {
             setEditLoading(false);
         }
@@ -272,22 +312,34 @@ function SuperAdminApprovals() {
             setEditLoading(true);
             setEditError("");
             setIndicatorSuccess("");
+            setApprovalError("");
 
-            await apiRequest("/indicator-review/approve", {
-            method: "POST",
-            body: JSON.stringify({
-                keys: selectedIndicators,
-            }),
+            const result = await apiRequest("/indicator-review/approve", {
+                method: "POST",
+                body: JSON.stringify({
+                    keys: selectedIndicators,
+                }),
             });
 
+            const approvedCount = result.approved?.length || 0;
+            const alreadyActiveCount = result.already_active?.length || 0;
+
             setSelectedIndicators([]);
-            setIndicatorSuccess("Selected indicators approved successfully.");
+
+            setIndicatorSuccess(
+                `${approvedCount} indicator(s) approved successfully. ${
+                    alreadyActiveCount > 0
+                        ? `${alreadyActiveCount} indicator(s) were already active.`
+                        : ""
+                }`
+            );
+
             await loadIndicators();
         } catch (err) {
-            setEditError(
-            err.message || "Unable to approve selected indicators."
+            setApprovalError(
+                err.message || "Unable to approve selected indicators."
             );
-            
+
         } finally {
             setEditLoading(false);
         }
@@ -316,7 +368,7 @@ function SuperAdminApprovals() {
             setMergeError("");
             setIndicatorSuccess("");
 
-            await apiRequest(
+            const result = await apiRequest(
                 `/indicator-review/${encodeURIComponent(mergingIndicator.key)}/merge`,
                 {
                     method: "POST",
@@ -324,7 +376,6 @@ function SuperAdminApprovals() {
                         into: mergeTarget,
                     }),
                 }
-                
             );
 
             setSelectedIndicators((previous) =>
@@ -332,7 +383,7 @@ function SuperAdminApprovals() {
             );
 
             setIndicatorSuccess(
-                `"${mergingIndicator.name}" merged successfully into "${target.name}".`
+                `"${mergingIndicator.name}" merged successfully into "${target.name}". ${result.values_moved ?? 0} value(s) moved.`
             );
 
             setMergingIndicator(null);
@@ -351,16 +402,23 @@ function SuperAdminApprovals() {
     useEffect(() => {
         const timeoutId = setTimeout(() => {
             loadDatasets();
+        }, 0);
+
+        return () => clearTimeout(timeoutId);
+    }, [loadDatasets]);
+
+    useEffect(() => {
+        const timeoutId = setTimeout(() => {
             loadIndicators();
         }, 0);
 
         return () => clearTimeout(timeoutId);
-    }, [loadDatasets, loadIndicators]);
+    }, [loadIndicators]);
 
 
 
   return (
-    
+
     <div className="space-y-6">
         {/* Page Header */}
         <div>
@@ -373,16 +431,16 @@ function SuperAdminApprovals() {
         </div>
 
         {/* Approval Status Summary */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
 
             {/* Pending Datasets */}
-            <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+            <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-5">
                 <p className="text-sm font-medium text-gray-500">
                     Pending Datasets
                 </p>
 
                 <p className="mt-2 text-3xl font-bold text-[#0B3C5D]">
-                    {loading ? "—" : datasets.length}
+                    {loading || error ? "—" : totalPendingDatasets}
                 </p>
 
                 <p className="mt-1 text-xs text-gray-400">
@@ -391,13 +449,13 @@ function SuperAdminApprovals() {
             </div>
 
             {/* Pending Indicators */}
-            <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+            <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-5">
                 <p className="text-sm font-medium text-gray-500">
                     Pending Indicators
                 </p>
 
                 <p className="mt-2 text-3xl font-bold text-amber-600">
-                    {indicatorLoading ? "—" : indicators.length}
+                    {indicatorLoading || indicatorError ? "—" : totalPendingIndicators}
                 </p>
 
                 <p className="mt-1 text-xs text-gray-400">
@@ -406,15 +464,15 @@ function SuperAdminApprovals() {
             </div>
 
             {/* Total Pending Reviews */}
-            <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+            <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-5">
                 <p className="text-sm font-medium text-gray-500">
                     Total Pending Reviews
                 </p>
 
                 <p className="mt-2 text-3xl font-bold text-[#1F7A3F]">
-                    {loading || indicatorLoading
-                        ? "—"
-                        : datasets.length + indicators.length}
+                    {loading || error || indicatorLoading || indicatorError
+                    ? "—"
+                    : totalPendingDatasets + totalPendingIndicators}
                 </p>
 
                 <p className="mt-1 text-xs text-gray-400">
@@ -425,11 +483,11 @@ function SuperAdminApprovals() {
         </div>
 
         {/* Approval Tabs */}
-        <div className="flex flex-wrap gap-3 border-b border-gray-200">
+        <div className="flex max-w-full gap-3 overflow-x-auto whitespace-nowrap border-b border-gray-200">
         <button
             type="button"
             onClick={() => setActiveTab("datasets")}
-            className={`border-b-2 px-4 py-3 text-sm font-semibold ${
+            className={`border-b-2 shrink-0 px-4 py-3 text-sm font-semibold ${
             activeTab === "datasets"
                 ? "border-[#0B3C5D] text-[#0B3C5D]"
                 : "border-transparent text-gray-500 hover:text-[#0B3C5D]"
@@ -444,7 +502,7 @@ function SuperAdminApprovals() {
                 setActiveTab("indicators");
                 loadIndicators();
             }}
-            className={`border-b-2 px-4 py-3 text-sm font-semibold ${
+            className={`border-b-2 shrink-0 px-4 py-3 text-sm font-semibold ${
             activeTab === "indicators"
                 ? "border-[#0B3C5D] text-[#0B3C5D]"
                 : "border-transparent text-gray-500 hover:text-[#0B3C5D]"
@@ -457,7 +515,7 @@ function SuperAdminApprovals() {
 
         {/* Tab Content */}
         {activeTab === "datasets" ? (
-        <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+        <div className="rounded-xl border border-gray-200 bg-white p-4 sm:p-6 shadow-sm">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                     <h2 className="text-lg font-semibold text-gray-800">
@@ -506,11 +564,11 @@ function SuperAdminApprovals() {
             ) : (
             <div className="mt-6">
                 <p className="mb-4 text-sm text-gray-600">
-                    {datasets.length} pending dataset submission(s) found.
+                    {totalPendingDatasets.toLocaleString("en-NG")} pending dataset submission(s) found.
                 </p>
 
                 <div className="overflow-x-auto">
-                    <table className="w-full min-w-225 text-left">
+                    <table className="w-full min-w-300 table-fixed text-left">
                     <thead className="bg-gray-50">
                         <tr>
                         {[
@@ -524,8 +582,10 @@ function SuperAdminApprovals() {
                             "Actions",
                         ].map((heading) => (
                             <th
-                            key={heading}
-                            className="px-5 py-4 text-xs font-semibold uppercase tracking-wide text-gray-500"
+                                key={heading}
+                                className={`px-6 py-4 text-xs font-semibold uppercase tracking-wide text-gray-500 ${
+                                    heading === "Dataset" ? "w-[28%]" : ""
+                                }`}
                             >
                             {heading}
                             </th>
@@ -536,13 +596,13 @@ function SuperAdminApprovals() {
                     <tbody className="divide-y divide-gray-100">
                         {datasets.map((dataset) => (
                         <tr key={dataset.id} className="hover:bg-gray-50/70">
-                            <td className="px-5 py-4">
-                            <p className="text-sm font-semibold text-gray-800">
-                                {dataset.title}
-                            </p>
-                            <p className="mt-1 text-xs text-gray-500">
-                                {dataset.dataset_name}
-                            </p>
+                            <td className="px-6 py-5">
+                                <p className="whitespace-normal wrap-break-word text-sm font-semibold leading-6 text-gray-800">
+                                    {dataset.title}
+                                </p>
+                                <p className="mt-1 whitespace-normal wrap-break-word text-xs leading-5 text-gray-500">
+                                    {dataset.dataset_name}
+                                </p>
                             </td>
 
                             <td className="px-5 py-4 text-sm text-gray-600">
@@ -602,12 +662,44 @@ function SuperAdminApprovals() {
                         ))}
                     </tbody>
                     </table>
+
+                </div>
+
+                {/* Dataset Pagination */}
+                <div className="mt-6 flex flex-col gap-3 border-t border-gray-100 pt-5 sm:flex-row sm:items-center sm:justify-between">
+                    <p className="text-sm text-gray-500">
+                        Showing page {currentPage} of{" "}
+                        {Math.max(1, Math.ceil(totalPendingDatasets / datasetsPerPage))}
+                    </p>
+
+                    <div className="flex gap-2">
+                        <button
+                            type="button"
+                            onClick={() => setCurrentPage((previous) => previous - 1)}
+                            disabled={currentPage === 1 || loading}
+                            className="rounded-lg border border-gray-200 px-4 py-2 text-sm font-medium text-gray-600 hover:border-[#0B3C5D] hover:text-[#0B3C5D] disabled:cursor-not-allowed disabled:opacity-40"
+                        >
+                            Previous
+                        </button>
+
+                        <button
+                            type="button"
+                            onClick={() => setCurrentPage((previous) => previous + 1)}
+                            disabled={
+                                currentPage >= Math.ceil(totalPendingDatasets / datasetsPerPage) ||
+                                loading
+                            }
+                            className="rounded-lg border border-gray-200 px-4 py-2 text-sm font-medium text-gray-600 hover:border-[#0B3C5D] hover:text-[#0B3C5D] disabled:cursor-not-allowed disabled:opacity-40"
+                        >
+                            Next
+                        </button>
+                    </div>
                 </div>
                 </div>
             )}
         </div>
         ) : (
-        <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+        <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                     <h2 className="text-lg font-semibold text-gray-800">
@@ -619,31 +711,40 @@ function SuperAdminApprovals() {
                     </p>
                 </div>
 
-                <button
+                <div className="flex flex-col gap-2 sm:flex-row">
+
+                    <button
+                        type="button"
+                        onClick={loadIndicators}
+                        disabled={indicatorLoading}
+                        className="w-full rounded-lg border border-gray-200 px-4 py-2 text-sm font-medium text-gray-600 transition hover:border-[#0B3C5D] hover:text-[#0B3C5D] disabled:opacity-50 sm:w-auto"
+                    >
+                        {indicatorLoading ? "Refreshing..." : "↻ Refresh"}
+                    </button>
+                    <button
                     type="button"
-                    onClick={loadIndicators}
-                    disabled={indicatorLoading}
-                    className="rounded-lg border border-gray-200 px-4 py-2 text-sm font-medium text-gray-600 transition hover:border-[#0B3C5D] hover:text-[#0B3C5D] disabled:opacity-50"
-                >
-                    {indicatorLoading ? "Refreshing..." : "↻ Refresh"}
-                </button>
-                <button
-                type="button"
-                onClick={handleApproveIndicators}
-                disabled={
-                    selectedIndicators.length === 0 || editLoading
-                }
-                className="rounded-lg bg-[#1F7A3F] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#176331] disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                {editLoading
-                    ? "Processing..."
-                    : `Approve Selected (${selectedIndicators.length})`}
-                </button>
+                    onClick={handleApproveIndicators}
+                    disabled={
+                        selectedIndicators.length === 0 || editLoading
+                    }
+                    className="w-full rounded-lg bg-[#1F7A3F] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#176331] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+                    >
+                    {editLoading
+                        ? "Processing..."
+                        : `Approve Selected (${selectedIndicators.length})`}
+                    </button>
+                </div>
             </div>
 
             {indicatorSuccess && (
                 <div className="mt-5 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">
                     {indicatorSuccess}
+                </div>
+            )}
+
+            {approvalError && (
+                <div className="mt-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                    {approvalError}
                 </div>
             )}
 
@@ -656,20 +757,26 @@ function SuperAdminApprovals() {
                     {indicatorError}
                 </p>
             ) : indicators.length === 0 ? (
-                <div className="py-12 text-center">
-                    <p className="font-medium text-gray-700">
+                <div className="flex flex-col items-center justify-center py-14 text-center">
+                    <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-gray-100">
+                        <span className="text-2xl text-gray-400">✓</span>
+                    </div>
+
+                    <p className="font-semibold text-gray-700">
                         No pending indicators
                     </p>
 
-                    <p className="mt-2 text-sm text-gray-500">
+                    <p className="mt-2 max-w-md text-sm leading-6 text-gray-500">
                         There are currently no proposed indicators awaiting review.
+                        Newly submitted indicators will appear here when they are ready
+                        for approval.
                     </p>
                 </div>
             ) : (
                 <div className="mt-6">
                     <div className="mb-4 flex flex-wrap items-center gap-3">
                         <span className="rounded-lg bg-blue-50 px-3 py-2 text-sm font-medium text-[#0B3C5D]">
-                            Pending: {indicators.length}
+                            Pending: {totalPendingIndicators}
                         </span>
 
                         <span className="rounded-lg bg-amber-50 px-3 py-2 text-sm font-medium text-amber-700">
@@ -678,7 +785,7 @@ function SuperAdminApprovals() {
                     </div>
 
                     <div className="overflow-x-auto">
-                        <table className="w-full min-w-225 text-left">
+                        <table className="w-full min-w-300 table-fixed text-left">
                             <thead className="bg-gray-50">
                                 <tr>
                                     {[
@@ -702,7 +809,9 @@ function SuperAdminApprovals() {
                                                     type="checkbox"
                                                     checked={
                                                         indicators.length > 0 &&
-                                                        selectedIndicators.length === indicators.length
+                                                        indicators.every((indicator) =>
+                                                            selectedIndicators.includes(indicator.key)
+                                                        )
                                                     }
                                                     onChange={(e) => {
                                                         setSelectedIndicators(
@@ -827,7 +936,7 @@ function SuperAdminApprovals() {
         {editingIndicator && (
             <div className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-black/40 px-4 py-6">
                 <div
-                    className="h-fit w-full max-w-2xl overflow-y-auto rounded-xl bg-white p-6 shadow-xl"
+                    className="h-fit w-full max-w-2xl overflow-y-auto rounded-xl bg-white p-4 shadow-xl sm:p-6"
                     style={{ maxHeight: "90vh" }}
                 >
                     <div className="flex items-start justify-between gap-4">
@@ -901,7 +1010,7 @@ function SuperAdminApprovals() {
                         </p>
                     )}
 
-                    <div className="mt-7 flex justify-end gap-3">
+                    <div className="mt-7 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
                         <button
                             type="button"
                             onClick={() => {
@@ -909,7 +1018,7 @@ function SuperAdminApprovals() {
                                 setEditError("");
                             }}
                             disabled={editLoading}
-                            className="rounded-lg border border-gray-200 px-5 py-2.5 text-sm font-medium text-gray-600 hover:bg-gray-50 disabled:opacity-50"
+                            className="w-full rounded-lg border border-gray-200 px-5 py-2.5 text-sm font-medium text-gray-600 hover:bg-gray-50 disabled:opacity-50 sm:w-auto"
                         >
                             Cancel
                         </button>
@@ -922,7 +1031,7 @@ function SuperAdminApprovals() {
                                 !editingIndicator.key.trim() ||
                                 !editingIndicator.name.trim()
                             }
-                            className="rounded-lg bg-[#0B3C5D] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#082F49] disabled:cursor-not-allowed disabled:opacity-50"
+                            className="w-full rounded-lg bg-[#0B3C5D] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#082F49] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
                         >
                             {editLoading ? "Saving..." : "Save Changes"}
                         </button>
@@ -933,7 +1042,7 @@ function SuperAdminApprovals() {
 
         {mergingIndicator && (
             <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-                <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl">
+                <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-4 shadow-xl sm:p-6">
                 <div className="mb-5">
                     <h2 className="text-xl font-semibold text-[#0B3C5D]">
                     Merge Indicator
@@ -972,7 +1081,9 @@ function SuperAdminApprovals() {
                     <p className="text-sm text-gray-500">
                         Loading registered indicators...
                     </p>
-                    ) : availableIndicators.length > 0 ? (
+                    ) : availableIndicators.some(
+                        (indicator) => indicator.key !== mergingIndicator.key
+                    ) ? (
                     <select
                         id="mergeTarget"
                         value={mergeTarget}
@@ -993,7 +1104,7 @@ function SuperAdminApprovals() {
                     </select>
                     ) : (
                     <p className="text-sm text-gray-500">
-                        No registered indicators available to merge into.
+                        No other registered indicators available to merge into.
                     </p>
                     )}
                 </div>
@@ -1004,7 +1115,7 @@ function SuperAdminApprovals() {
                     </p>
                 )}
 
-                <div className="flex justify-end gap-3">
+                <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
                     <button
                     type="button"
                     onClick={() => {
@@ -1013,7 +1124,7 @@ function SuperAdminApprovals() {
                         setMergeError("");
                     }}
                     disabled={mergeLoading}
-                    className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:opacity-50"
+                    className="w-full rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:opacity-50 sm:w-auto"
                     >
                     Cancel
                     </button>
@@ -1026,7 +1137,7 @@ function SuperAdminApprovals() {
                         mergeLoading ||
                         availableIndicatorsLoading
                     }
-                    className="rounded-lg bg-amber-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-amber-700 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="w-full rounded-lg bg-amber-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-amber-700 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
                     >
                     {mergeLoading ? "Merging..." : "Confirm Merge"}
                     </button>
@@ -1038,7 +1149,7 @@ function SuperAdminApprovals() {
         {selectedDataset && (
             <div className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-black/40 px-4 py-6">
                 <div
-                className="h-fit w-full max-w-2xl overflow-y-auto rounded-xl bg-white p-6 shadow-xl"
+                className="h-fit w-full max-w-2xl overflow-y-auto rounded-xl bg-white p-4 shadow-xl sm:p-6"
                 style={{
                     maxHeight: "90vh",
                 }}
@@ -1151,7 +1262,7 @@ function SuperAdminApprovals() {
                                 className="mt-3 w-full rounded-lg border border-red-200 bg-white px-3 py-2 text-sm text-gray-700 outline-none focus:border-red-400 focus:ring-2 focus:ring-red-100"
                             />
 
-                            <div className="mt-3 flex justify-end gap-3">
+                            <div className="mt-3 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
                                 <button
                                     type="button"
                                     onClick={() => {
@@ -1160,7 +1271,7 @@ function SuperAdminApprovals() {
                                         setActionError("");
                                     }}
                                     disabled={actionLoading}
-                                    className="rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50 disabled:opacity-50"
+                                    className="rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-50 disabled:opacity-50 w-full sm:w-auto"
                                 >
                                     Cancel
                                 </button>
@@ -1169,7 +1280,7 @@ function SuperAdminApprovals() {
                                     type="button"
                                     onClick={handleRejectDataset}
                                     disabled={actionLoading || !rejectionReason.trim()}
-                                    className="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+                                    className="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50 w-full sm:w-auto"
                                 >
                                     {actionLoading ? "Rejecting..." : "Confirm Rejection"}
                                 </button>
@@ -1183,7 +1294,7 @@ function SuperAdminApprovals() {
                         </p>
                     )}
 
-                    <div className="mt-6 flex flex-wrap justify-end gap-3">
+                    <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:flex-wrap sm:justify-end">
                         {!showRejectForm && (
                             <>
                                 <button
@@ -1193,7 +1304,7 @@ function SuperAdminApprovals() {
                                         setActionError("");
                                     }}
                                     disabled={actionLoading}
-                                    className="rounded-lg border border-red-200 px-5 py-2.5 text-sm font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50"
+                                    className="w-full rounded-lg border border-red-200 px-5 py-2.5 text-sm font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50 sm:w-auto"
                                 >
                                     Reject
                                 </button>
@@ -1205,7 +1316,7 @@ function SuperAdminApprovals() {
                                         actionLoading ||
                                         (selectedDataset.conflict_count > 0 && !acknowledgeConflicts)
                                     }
-                                    className="rounded-lg bg-[#1F7A3F] px-5 py-2.5 text-sm font-semibold text-white hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50"
+                                    className="w-full rounded-lg bg-[#1F7A3F] px-5 py-2.5 text-sm font-semibold text-white hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
                                 >
                                     {actionLoading ? "Processing..." : "Approve Dataset"}
                                 </button>
@@ -1222,21 +1333,21 @@ function SuperAdminApprovals() {
                                 setActionError("");
                             }}
                             disabled={actionLoading}
-                            className="rounded-lg border border-gray-200 px-5 py-2.5 text-sm font-medium text-gray-600 hover:bg-gray-50 disabled:opacity-50"
+                            className="w-full rounded-lg border border-gray-200 px-5 py-2.5 text-sm font-medium text-gray-600 hover:bg-gray-50 disabled:opacity-50 sm:w-auto"
                         >
                             Close
                         </button>
                     </div>
                 </div>
 
-                
+
                 </div>
-                
+
             </div>
         )}
     </div>
 
-    
+
   );
 }
 

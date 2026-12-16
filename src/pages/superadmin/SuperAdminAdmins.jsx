@@ -1,5 +1,5 @@
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { apiRequest } from "../../api/api.js";
 
 function SuperAdminAdmins() {
@@ -9,6 +9,7 @@ function SuperAdminAdmins() {
     const [teamMembers, setTeamMembers] = useState([]);
     const [pendingInvites, setPendingInvites] = useState([]);
     const [teamSearch, setTeamSearch] = useState("");
+    const teamRequestId = useRef(0);
     const [teamLoading, setTeamLoading] = useState(false);
     const [teamError, setTeamError] = useState("");
     const [revokingInviteId, setRevokingInviteId] = useState(null);
@@ -38,39 +39,60 @@ function SuperAdminAdmins() {
   const [selectedAdmin, setSelectedAdmin] = useState(null);
   
 
-  const loadAdministrators = useCallback(
-    async (isRefresh = false) => {
-        try {
-        if (isRefresh) {
-            setRefreshing(true);
-        } else {
-            setLoading(true);
-        }
+    const loadAdministrators = useCallback(
+        async (isRefresh = false) => {
+            try {
+                if (isRefresh) {
+                    setRefreshing(true);
+                } else {
+                    setLoading(true);
+                }
 
-        setError("");
+                setError("");
 
-        const [adminData, superAdminData] = await Promise.all([
-            apiRequest("/admins?role=admin&limit=100&offset=0"),
-            apiRequest("/admins?role=super_admin&limit=100&offset=0"),
-        ]);
+                const results = await Promise.allSettled([
+                    apiRequest("/admins?role=admin&limit=100&offset=0"),
+                    apiRequest("/admins?role=super_admin&limit=100&offset=0"),
+                ]);
 
-        setAdmins(Array.isArray(adminData) ? adminData : []);
-        setSuperAdmins(
-            Array.isArray(superAdminData) ? superAdminData : []
-        );
-        } catch (err) {
-        setError(
-            err.message || "Unable to load administrator accounts."
-        );
-        } finally {
-        if (isRefresh) {
-            setRefreshing(false);
-        } else {
-            setLoading(false);
-        }
-        }
-    },
-    []
+                const [adminResult, superAdminResult] = results;
+
+                if (adminResult.status === "fulfilled") {
+                    setAdmins(
+                        Array.isArray(adminResult.value)
+                            ? adminResult.value
+                            : []
+                    );
+                } else {
+                    setError(
+                        adminResult.reason?.message ||
+                        "Unable to load regular administrators."
+                    );
+                }
+
+                if (superAdminResult.status === "fulfilled") {
+                    setSuperAdmins(
+                        Array.isArray(superAdminResult.value)
+                            ? superAdminResult.value
+                            : []
+                    );
+                } else {
+                    setError((previous) =>
+                        previous
+                            ? `${previous} Super administrators could not be loaded.`
+                            : superAdminResult.reason?.message ||
+                            "Unable to load super administrators."
+                    );
+                }
+            } finally {
+                if (isRefresh) {
+                    setRefreshing(false);
+                } else {
+                    setLoading(false);
+                }
+            }
+        },
+        []
     );
 
     useEffect(() => {
@@ -82,6 +104,8 @@ function SuperAdminAdmins() {
     }, [loadAdministrators]);
 
     const loadTeam = useCallback(async () => {
+        const requestId = ++teamRequestId.current;
+
         try {
             setTeamLoading(true);
             setTeamError("");
@@ -89,6 +113,9 @@ function SuperAdminAdmins() {
             const response = await apiRequest(
                 `/team?search=${encodeURIComponent(teamSearch.trim())}`
             );
+
+            // Ignore results from an outdated search request.
+            if (requestId !== teamRequestId.current) return;
 
             setTeamMembers(
                 Array.isArray(response?.members) ? response.members : []
@@ -100,9 +127,13 @@ function SuperAdminAdmins() {
                     : []
             );
         } catch (err) {
+            if (requestId !== teamRequestId.current) return;
+
             setTeamError(err.message || "Unable to load team members.");
         } finally {
-            setTeamLoading(false);
+            if (requestId === teamRequestId.current) {
+                setTeamLoading(false);
+            }
         }
     }, [teamSearch]);
 
@@ -300,7 +331,7 @@ function SuperAdminAdmins() {
         </div>
 
         {showInviteForm && (
-            <div className="mt-8 rounded-xl border border-gray-100 bg-white p-6 shadow-sm">
+            <div className="mt-6 rounded-xl border border-gray-100 bg-white p-4 shadow-sm sm:mt-8 sm:p-6">
                 <h2 className="text-lg font-semibold text-[#0B3C5D]">
                 Invite Administrator
                 </h2>
@@ -390,7 +421,7 @@ function SuperAdminAdmins() {
                 </div>
                 </div>
 
-                <div className="mt-6 flex justify-end gap-3">
+                <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
                 <button
                     type="button"
                     onClick={() => {
@@ -419,13 +450,17 @@ function SuperAdminAdmins() {
 
         {loading ? (
             <p className="mt-8 text-sm text-gray-500">
-            Loading administrator accounts...
+                Loading administrator accounts...
             </p>
-        ) : error ? (
-            <p className="mt-8 text-sm text-red-500">{error}</p>
         ) : (
             <>
-                <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+
+                {error && (
+                    <div className="mt-6 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+                        {error}
+                    </div>
+                )}
+                <div className="mt-6 grid grid-cols-2 gap-3 sm:mt-8 sm:gap-5 lg:grid-cols-4">
                     <div className="rounded-xl border border-gray-100 bg-white p-6 shadow-sm">
                         <p className="text-sm text-gray-500">Total Administrators</p>
                         <p className="mt-2 text-3xl font-bold text-[#0B3C5D]">
@@ -457,7 +492,7 @@ function SuperAdminAdmins() {
 
                 {/* Administrator tabs */}
                 <div className="mt-8 flex flex-col justify-between gap-4 border-b border-gray-200 sm:flex-row sm:items-center">
-                    <div className="flex gap-6">
+                    <div className="flex max-w-full gap-6 overflow-x-auto whitespace-nowrap">
                         <button
                         type="button"
                         onClick={() => setActiveTab("admin")}
@@ -530,7 +565,7 @@ function SuperAdminAdmins() {
 
                 {inviteToRevoke && (
                     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-                        <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
+                        <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-xl bg-white p-5 shadow-xl sm:p-6">
                             <h2 className="text-lg font-semibold text-gray-900">
                                 Revoke Invitation
                             </h2>
@@ -643,7 +678,7 @@ function SuperAdminAdmins() {
 
                                     <td className="whitespace-nowrap px-6 py-4">
                                     {activeTab === "admin" ? (
-                                        <div className="flex items-center gap-2">
+                                        <div className="flex min-w-40 flex-col items-start gap-2 sm:flex-row sm:items-center">
                                         <button
                                             type="button"
                                             onClick={() =>
@@ -931,7 +966,7 @@ function SuperAdminAdmins() {
 
         {selectedAdmin && (
             <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4">
-                <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
+                <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-xl bg-white p-5 shadow-xl sm:p-6">
                     <div className="flex items-center justify-between">
                         <h2 className="text-lg font-semibold text-[#0B3C5D]">
                             Administrator Details
@@ -1035,7 +1070,7 @@ function SuperAdminAdmins() {
 
         {confirmation && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4">
-            <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
+            <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-xl bg-white p-5 shadow-xl sm:p-6">
             <h2 className="text-lg font-semibold text-[#0B3C5D]">
                 {removingAdminId === confirmation.admin.id
                 ? "Removing..."

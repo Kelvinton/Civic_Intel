@@ -1,8 +1,8 @@
 
-import { Search, Bell, ChevronDown } from "lucide-react";
+import { Search, Bell, ChevronDown, Menu } from "lucide-react";
 import { useAuth } from "../../context/AuthContext.jsx";
 
-function SuperAdminHeader() {
+function SuperAdminHeader({ onMenuClick }) {
   const { user } = useAuth();
 
   const displayName =
@@ -20,6 +20,15 @@ function SuperAdminHeader() {
 
   return (
     <header className="flex h-23 w-full items-center justify-between border-b border-gray-100 bg-white px-8">
+      {/* Mobile menu button */}
+      <button
+        type="button"
+        onClick={onMenuClick}
+        className="mr-3 rounded-lg p-2 text-[#0B3C5D] transition hover:bg-gray-100 lg:hidden"
+        aria-label="Open navigation menu"
+      >
+        <Menu size={24} />
+      </button>
       {/* Search */}
       <div className="flex w-full max-w-105 items-center gap-3 rounded-lg border border-gray-200 bg-[#F8FAFC] px-4 py-3">
         <Search size={19} className="text-gray-400" />

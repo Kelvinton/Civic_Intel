@@ -1,4 +1,5 @@
 
+import { useEffect } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import {
   LayoutDashboard,
@@ -13,6 +14,7 @@ import {
   History,
   Settings,
   LogOut,
+  X,
 } from "lucide-react";
 
 import { useAuth } from "../../context/AuthContext.jsx";
@@ -96,17 +98,27 @@ const navigationGroups = [
   },
 ];
 
-function SuperAdminSideBar() {
-
+function SuperAdminSideBar({ isOpen, onClose }) {
   const location = useLocation();
 
   const basePath = location.pathname.startsWith("/superadmin-preview")
     ? "/superadmin-preview"
     : "/superadmin";
 
-  const getSuperAdminPath = (path) =>
-    path.replace(/^\/superadmin(?:-preview)?/, basePath);
+  const getSuperAdminPath = (path) => path.replace(/^\/superadmin(?:-preview)?/, basePath);
   const { user, logout } = useAuth();
+
+  useEffect(() => {
+    if (isOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [isOpen]);
 
   const displayName =
     user?.full_name ||
@@ -114,14 +126,28 @@ function SuperAdminSideBar() {
     "Administrator";
 
   return (
-    <aside className="fixed inset-y-0 left-0 z-40 flex w-62.5 flex-col overflow-hidden bg-[#0B3C5D] text-white">
+    <aside
+      className={`fixed inset-y-0 left-0 z-50 flex w-62.5 flex-col overflow-hidden bg-[#0B3C5D] text-white transition-transform duration-300 ease-in-out ${
+        isOpen ? "translate-x-0" : "-translate-x-full"
+      } lg:translate-x-0`}
+    >
+
       {/* Logo */}
-      <div className="flex h-30 items-center px-7">
+      <div className="flex h-30 items-center justify-between px-7">
         <img
           src={civicIntelLogo}
           alt="CivicIntel"
           className="w-30 object-contain"
         />
+
+        <button
+          type="button"
+          onClick={onClose}
+          className="rounded-md p-2 text-white/70 transition hover:bg-white/10 hover:text-white lg:hidden"
+          aria-label="Close navigation menu"
+        >
+          <X size={22} />
+        </button>
       </div>
 
       {/* Navigation */}
@@ -144,6 +170,7 @@ function SuperAdminSideBar() {
                       item.path === "/superadmin-preview" ||
                       item.path === "/superadmin"
                     }
+                    onClick={onClose}
                     className={({ isActive }) =>
                       `flex items-center gap-3 rounded-md px-3 py-2.5 text-sm transition ${
                         isActive
@@ -169,7 +196,10 @@ function SuperAdminSideBar() {
 
           <button
             type="button"
-            onClick={logout}
+            onClick={() => {
+              onClose();
+              logout();
+            }}
             className="flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-left text-sm text-white/65 transition hover:bg-white/5 hover:text-white"
           >
             <LogOut size={19} strokeWidth={1.7} />
