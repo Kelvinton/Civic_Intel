@@ -1,1 +1,0 @@
-import{M as e}from"./index-DSZfe9GD.js";var t={hidden:{opacity:0,y:24},visible:{opacity:1,y:0,transition:{duration:.65,ease:[.22,1,.36,1]}}},n={hidden:{},visible:{transition:{staggerChildren:.12}}};function r(){return{initial:!e()&&`hidden`,whileInView:`visible`,viewport:{once:!0,amount:.15}}}export{n,r,t};
