@@ -331,7 +331,7 @@ useEffect(() => {
       {/* Page heading */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
         <div>
-          <h1 className="text-3xl font-semibold tracking-tight text-[#0B3C5D]">
+          <h1 className="text-2xl font-semibold tracking-tight text-[#0B3C5D] sm:text-3xl">
             Analytics
           </h1>
           <p className="mt-1 max-w-md text-sm text-gray-500">
@@ -341,7 +341,7 @@ useEffect(() => {
 
         <button
           type="button"
-          className="inline-flex items-center justify-center gap-2 rounded-full border border-[#0B3C5D] bg-white px-5 py-3 text-sm font-medium text-[#0B3C5D] transition hover:bg-[#0B3C5D] hover:text-white"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#0B3C5D] bg-white px-5 py-3 text-sm font-medium text-[#0B3C5D] transition hover:bg-[#0B3C5D] hover:text-white sm:w-auto"
         >
           <Download size={16} />
           Export Data
@@ -350,8 +350,8 @@ useEffect(() => {
 
       {/* Filters */}
       <div className="flex flex-col justify-between gap-4 xl:flex-row xl:items-center">
-        <div className="flex flex-wrap gap-3">
-          <button className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-[#0B3C5D]">
+        <div className="flex w-full flex-col gap-3 sm:flex-row sm:flex-wrap xl:w-auto">
+          <button className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-[#0B3C5D] w-full sm:w-auto">
             <CalendarDays size={17} />
             Sep 1 – Sep 30, 2025
             <ChevronDown size={15} />
@@ -360,7 +360,7 @@ useEffect(() => {
           <select
             value={selectedSector}
             onChange={(event) => setSelectedSector(event.target.value)}
-            className="rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-[#0B3C5D] outline-none"
+            className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-[#0B3C5D] outline-none sm:w-auto"
             >
             <option value="">All sectors</option>
 
@@ -374,7 +374,7 @@ useEffect(() => {
           <select
             value={selectedPublisher}
             onChange={(event) => setSelectedPublisher(event.target.value)}
-            className="rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-[#0B3C5D] outline-none"
+            className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-[#0B3C5D] outline-none sm:w-auto"
             >
             <option value="">All publishers</option>
 
@@ -395,7 +395,7 @@ useEffect(() => {
       {/* Activity and conflict summary */}
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1.55fr_0.95fr]">
         {/* Ingestion activity */}
-        <section className="rounded-2xl bg-white p-6 shadow-sm">
+        <section className="rounded-2xl bg-white p-4 shadow-sm sm:p-6">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h2 className="text-xl font-semibold text-[#102F43]">
@@ -406,7 +406,7 @@ useEffect(() => {
               </p>
             </div>
 
-            <div className="flex gap-4 text-xs text-gray-500">
+            <div className="flex flex-wrap gap-3 text-xs text-gray-500">
               <span className="flex items-center gap-2">
                 <span className="h-2.5 w-2.5 rounded-sm bg-[#0B3C5D]" />
                 Ingested
@@ -418,7 +418,7 @@ useEffect(() => {
             </div>
           </div>
 
-          <div className="mt-7 h-56 w-full">
+         <div className="mt-7 h-56 w-full min-w-0">
            {summaryLoading ? (
             <div className="flex h-full items-center justify-center text-sm text-gray-400">
                 Loading activity data...
@@ -482,7 +482,7 @@ useEffect(() => {
         </section>
 
         {/* Conflict resolution */}
-        <section className="rounded-2xl bg-white p-6 shadow-sm">
+        <section className="rounded-2xl bg-white p-4 shadow-sm sm:p-6">
         <h2 className="text-xl font-semibold text-[#102F43]">
             Conflict Resolution
         </h2>
@@ -559,8 +559,8 @@ useEffect(() => {
 
       {/* Report library */}
       <section className="overflow-hidden rounded-2xl bg-white shadow-sm">
-        <div className="p-6">
-          <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="p-4 sm:p-6">
+          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
             <div className="flex flex-wrap items-center gap-3">
                 <h2 className="text-xl font-semibold text-[#102F43]">
                     Report Library
@@ -587,8 +587,8 @@ useEffect(() => {
           </div>
 
           {showGenerateForm && (
-  <div className="mt-6 rounded-2xl border border-gray-200 bg-[#F8FAFC] p-5">
-    <div className="mb-5 flex items-center justify-between">
+  <div className="mt-6 rounded-2xl border border-gray-200 bg-[#F8FAFC] p-4 sm:p-5">
+    <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
       <div>
         <h3 className="text-lg font-semibold text-[#0B3C5D]">
           Generate a Report
@@ -760,7 +760,7 @@ useEffect(() => {
         type="button"
         onClick={handleGenerateReport}
         disabled={generatingReport || !generationForm.report_type}
-        className="rounded-full bg-[#0B3C5D] px-6 py-3 text-sm font-medium text-white transition hover:bg-[#082D46] disabled:cursor-not-allowed disabled:opacity-50"
+        className="w-full rounded-full bg-[#0B3C5D] px-6 py-3 text-sm font-medium text-white transition hover:bg-[#082D46] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
       >
         Generate Report
       </button>
@@ -769,7 +769,7 @@ useEffect(() => {
 )}
 
           {/* Search and filters */}
-          <div className="mt-6 flex flex-col gap-3 lg:flex-row lg:items-center">
+          <div className="mt-6 flex flex-col gap-3 lg:flex-row lg:items-end">
             <div className="flex-1">
               <label className="mb-2 block text-xs text-[#0B3C5D]">
                 Search reports
@@ -786,7 +786,7 @@ useEffect(() => {
             <select
               value={category}
               onChange={(event) => setCategory(event.target.value)}
-              className="rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-[#0B3C5D] outline-none"
+              className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-[#0B3C5D] outline-none lg:w-auto"
             >
               <option>All categories</option>
               <option>Publishing</option>
@@ -795,7 +795,7 @@ useEffect(() => {
               <option>Sector analysis</option>
             </select>
 
-            <button className="flex items-center justify-center gap-2 rounded-xl border border-gray-200 px-4 py-3 text-sm text-[#0B3C5D]">
+            <button className="flex w-full items-center justify-center gap-2 rounded-xl border border-gray-200 px-4 py-3 text-sm text-[#0B3C5D] lg:w-auto">
               <Filter size={15} />
               Filters
             </button>
@@ -803,7 +803,7 @@ useEffect(() => {
             <select
               value={sort}
               onChange={(event) => setSort(event.target.value)}
-              className="rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-[#0B3C5D] outline-none lg:ml-auto"
+              className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-[#0B3C5D] outline-none lg:ml-auto lg:w-auto"
             >
               <option>Newest first</option>
               <option>Oldest first</option>
@@ -871,7 +871,7 @@ useEffect(() => {
                     </td>
 
                     <td className="px-5 py-4">
-                    <div className="flex items-center gap-4">
+                    <div className="flex items-center gap-4 whitespace-nowrap">
                         <button
                         type="button"
                         onClick={() => handleViewReport(report)}
@@ -913,9 +913,9 @@ useEffect(() => {
           </table>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-gray-200 px-6 py-5 text-xs text-gray-500">
+        <div className="flex flex-col gap-4 border-t border-gray-200 px-4 py-5 text-xs text-gray-500 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:px-6">
           <span>Showing {filteredReports.length} of {reportsTotal} reports</span>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-3 sm:gap-4">
             <button disabled className="text-gray-300">
               ‹ Previous
             </button>

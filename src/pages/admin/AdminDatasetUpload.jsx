@@ -1,7 +1,7 @@
 
 import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Upload, FileSpreadsheet, X, ArrowRight } from "lucide-react";
+import { Upload, FileSpreadsheet, X, ArrowRight, ArrowLeft } from "lucide-react";
 
 function AdminDatasetUpload() {
     const navigate = useNavigate();
@@ -74,8 +74,8 @@ function AdminDatasetUpload() {
 
   return (
     <div>
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-[#0B3C5D]">
+      <div className="mb-6 sm:mb-8">
+        <h1 className="text-2xl font-bold text-[#0B3C5D] sm:text-3xl">
           Add New Dataset
         </h1>
 
@@ -85,7 +85,7 @@ function AdminDatasetUpload() {
       </div>
 
       {/* Workflow steps */}
-      <div className="mb-8 overflow-x-auto rounded-xl border border-gray-100 bg-white p-5 shadow-sm">
+      <div className="mb-6 overflow-x-auto rounded-xl border border-gray-100 bg-white p-4 shadow-sm sm:mb-8 sm:p-5">
         <div className="flex min-w-162.5 items-center justify-between">
           {["Upload", "Metadata", "Preview", "Verification", "Q/A", "Publish"].map(
             (step, index) => (
@@ -120,7 +120,7 @@ function AdminDatasetUpload() {
       </div>
 
       {/* Upload card */}
-      <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm sm:p-8">
+      <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:p-6 lg:p-8">
         <div className="mb-6">
           <h2 className="text-lg font-bold text-[#0B3C5D]">
             Upload Dataset File
@@ -148,7 +148,7 @@ function AdminDatasetUpload() {
           onDragLeave={() => setIsDragging(false)}
           onDrop={handleDrop}
           onClick={() => fileInputRef.current?.click()}
-          className={`flex min-h-55 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed p-6 text-center transition ${
+          className={`flex min-h-48 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed p-4 text-center transition sm:min-h-55 sm:p-6 ${
             isDragging
               ? "border-[#1F7A3F] bg-green-50"
               : "border-gray-300 bg-[#F8FAFC] hover:border-[#1F7A3F]"
@@ -168,7 +168,7 @@ function AdminDatasetUpload() {
         </div>
 
         {selectedFile && (
-          <div className="mt-5 flex items-center justify-between gap-4 rounded-lg border border-gray-200 bg-gray-50 p-4">
+          <div className="mt-5 flex items-center justify-between gap-2 rounded-lg border border-gray-200 bg-gray-50 p-3 sm:gap-4 sm:p-4">
             <div className="flex min-w-0 items-center gap-3">
               <FileSpreadsheet className="h-8 w-8 shrink-0 text-[#1F7A3F]" />
 
@@ -206,21 +206,21 @@ function AdminDatasetUpload() {
           </p>
         )}
 
-        <div className="mt-8 flex items-center justify-between">
+        <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
           <button
             type="button"
             onClick={() => window.history.back()}
             className="flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 text-[#1F7A3F] transition hover:bg-gray-50"
             aria-label="Go back"
           >
-            ←
+            <ArrowLeft size={16} />
           </button>
 
           <button
             type="button"
             onClick={handleContinue}
             disabled={!selectedFile}
-            className="flex items-center gap-2 rounded-full bg-[#1F7A3F] px-8 py-3 text-sm font-semibold text-white transition hover:bg-[#176332] disabled:cursor-not-allowed disabled:opacity-40"
+            className="flex w-full items-center justify-center gap-2 rounded-full bg-[#1F7A3F] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#176332] disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto sm:px-8"
           >
             Continue
             <ArrowRight size={16} />

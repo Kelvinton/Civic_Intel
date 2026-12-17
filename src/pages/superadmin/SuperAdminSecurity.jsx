@@ -18,6 +18,9 @@ function SuperAdminSecurity() {
         apiRequest("/admins?role=super_admin&limit=100&offset=0"),
       ]);
 
+      
+      
+
       setAdmins(Array.isArray(adminData) ? adminData : []);
       setSuperAdmins(
         Array.isArray(superAdminData) ? superAdminData : []
@@ -52,15 +55,24 @@ function SuperAdminSecurity() {
   return (
     <div className="min-h-screen bg-[#F4F7FA] p-6">
       <div className="mx-auto max-w-7xl">
-        <div className="mb-8">
+        <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h1 className="text-2xl font-bold text-[#0B3C5D]">
+              Security & Access
+            </h1>
 
-          <h1 className=" text-2xl font-bold text-[#0B3C5D]">
-            Security & Access
-          </h1>
+            <p className="mt-2 text-sm text-gray-500">
+              Monitor administrator accounts and platform access.
+            </p>
+          </div>
 
-          <p className="mt-2 text-sm text-gray-500">
-            Monitor administrator accounts and platform access.
-          </p>
+          <button
+            onClick={loadAdministrators}
+            disabled={loading}
+            className="rounded-lg bg-[#0B3C5D] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#082D46] disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {loading ? "Refreshing..." : "Refresh"}
+          </button>
         </div>
 
         {loading ? (
@@ -141,6 +153,7 @@ function SuperAdminSecurity() {
                         <th className="px-4 py-3 font-medium">Email</th>
                         <th className="px-4 py-3 font-medium">Role</th>
                         <th className="px-4 py-3 font-medium">Status</th>
+                        <th className="px-4 py-3 font-medium">Created</th>
                       </tr>
                     </thead>
 
@@ -169,6 +182,16 @@ function SuperAdminSecurity() {
                               {admin.is_active ? "Active" : "Inactive"}
                             </span>
                           </td>
+
+                          <td className="px-4 py-3 text-gray-600">
+  {admin.created_at
+    ? new Date(admin.created_at).toLocaleDateString("en-GB", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+      })
+    : "—"}
+</td>
                         </tr>
                       ))}
                     </tbody>
@@ -195,6 +218,7 @@ function SuperAdminSecurity() {
                         <th className="px-4 py-3 font-medium">Email</th>
                         <th className="px-4 py-3 font-medium">Role</th>
                         <th className="px-4 py-3 font-medium">Status</th>
+                        <th className="px-4 py-3 font-medium">Created</th>
                       </tr>
                     </thead>
 
@@ -223,6 +247,16 @@ function SuperAdminSecurity() {
                               {admin.is_active ? "Active" : "Inactive"}
                             </span>
                           </td>
+
+                          <td className="px-4 py-3 text-gray-600">
+  {admin.created_at
+    ? new Date(admin.created_at).toLocaleDateString("en-GB", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+      })
+    : "—"}
+</td>
                         </tr>
                       ))}
                     </tbody>

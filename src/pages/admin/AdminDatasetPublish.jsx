@@ -172,7 +172,7 @@ function AdminDatasetPublish() {
   return (
     <div>
         {/* Workflow steps */}
-        <div className="mb-8 overflow-x-auto rounded-xl border border-gray-100 bg-white p-5 shadow-sm">
+        <div className="mb-6 overflow-x-auto rounded-xl border border-gray-100 bg-white p-4 shadow-sm sm:mb-8 sm:p-5">
         <div className="flex min-w-162.5 items-center justify-between">
             {["Upload", "Metadata", "Preview", "Verification", "Q/A", "Publish"].map(
             (step, index) => (
@@ -209,9 +209,9 @@ function AdminDatasetPublish() {
         </div>
 
         {/* Heading */}
-        <div className="mb-8">
-            <h1 className="text-3xl font-bold text-[#0B3C5D]">
-                Ready to publish
+        <div className="mb-6 sm:mb-8">
+          <h1 className="text-2xl font-bold text-[#0B3C5D] sm:text-3xl">
+            Ready to publish
             </h1>
 
             <p className="mt-2 text-sm text-gray-500">
@@ -242,7 +242,7 @@ function AdminDatasetPublish() {
       )}
 
         {/* Indicator review summary */}
-        <div className="mb-8 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+        <div className="mb-6 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm sm:mb-8 sm:p-6">
           <h2 className="text-lg font-bold text-[#0B3C5D]">
             Indicator review
           </h2>
@@ -290,7 +290,7 @@ function AdminDatasetPublish() {
         </div>
 
         {/* Conflict check summary */}
-        <div className="mb-8 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+        <div className="mb-6 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm sm:mb-8 sm:p-6">
           <h2 className="text-lg font-bold text-[#0B3C5D]">
             Conflict check summary
           </h2>
@@ -346,7 +346,7 @@ function AdminDatasetPublish() {
         </div>
 
         {/* Dataset review table */}
-        <div className="overflow-hidden rounded-2xl border border-gray-300 bg-[#E7ECEF] p-6">
+        <div className="overflow-hidden rounded-2xl border border-gray-300 bg-[#E7ECEF] p-4 sm:p-6">
         {previewRows.length === 0 ? (
             <p className="py-8 text-center text-sm text-gray-500">
             No dataset rows available for review.
@@ -395,7 +395,7 @@ function AdminDatasetPublish() {
         </div>
 
         {/* Navigation */}
-        <div className="mt-8 flex items-center justify-between">
+        <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
         <button
             type="button"
             onClick={() =>
@@ -424,7 +424,7 @@ function AdminDatasetPublish() {
         type="button"
         onClick={handleSubmitForReview}
         disabled={submitting || !!previewResult}
-        className="flex items-center gap-3 rounded-full bg-[#1F7A3F] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#176332] disabled:cursor-not-allowed disabled:opacity-60"
+        className="flex w-full items-center justify-center gap-3 rounded-full bg-[#1F7A3F] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#176332] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto sm:px-6"
         >
             {submitting
           ? "Submitting..."

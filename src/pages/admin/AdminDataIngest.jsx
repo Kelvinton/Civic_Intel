@@ -92,9 +92,9 @@ function AdminDataIngest() {
   return (
     <div>
         
-        <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+        <div className="mb-6 flex flex-col gap-4 sm:mb-8 sm:flex-row sm:items-center sm:justify-between">
             <div>
-                <h1 className="text-3xl font-bold text-[#0B3C5D]">
+                <h1 className="text-2xl font-bold text-[#0B3C5D] sm:text-3xl">
                 Data Ingest
                 </h1>
 
@@ -103,11 +103,11 @@ function AdminDataIngest() {
                 </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
                 
                 <Link
-                to="/admin-preview/upload"
-                className="inline-flex items-center gap-2 rounded-full bg-[#1F7A3F] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#176332]"
+                to="/admin/upload"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#1F7A3F] px-6 py-3 text-center text-sm font-semibold text-white transition hover:bg-[#176332] sm:w-auto"
                 >
                     <span className="text-lg leading-none">+</span>
                     Add Project
@@ -117,7 +117,7 @@ function AdminDataIngest() {
                 type="button"
                 onClick={handleExport}
                 disabled={datasets.length === 0}
-                className="rounded-full border border-[#1F7A3F] px-6 py-3 text-sm font-semibold text-[#1F7A3F] transition hover:bg-green-50 disabled:cursor-not-allowed disabled:opacity-40"
+                className="w-full rounded-full border border-[#1F7A3F] px-6 py-3 text-center text-sm font-semibold text-[#1F7A3F] transition hover:bg-green-50 disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto"
                 >
                     Export Data
                 </button>
@@ -125,7 +125,7 @@ function AdminDataIngest() {
         </div>
 
 
-      <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
+      <div className="rounded-2xl border border-gray-100 bg-white p-4 sm:p-6 shadow-sm">
         <div className="mb-6">
           <h2 className="text-lg font-bold text-[#0B3C5D]">
             Recent Ingestion Activity
@@ -159,9 +159,9 @@ function AdminDataIngest() {
                 No datasets available.
               </p>
             ) : (
-              <table className="w-full text-left">
+              <table className="min-w-162.5 w-full text-left">
                 <thead>
-                  <tr className="border-b border-gray-100 text-xs uppercase text-gray-400">
+                  <tr className="border-b border-gray-100 text-[11px] uppercase text-gray-400 sm:text-xs">
                     <th className="px-3 py-3 font-semibold">Dataset</th>
                     <th className="px-3 py-3 font-semibold">Publisher</th>
                     <th className="px-3 py-3 font-semibold">Status</th>
@@ -176,7 +176,7 @@ function AdminDataIngest() {
                       key={dataset.id}
                       className="border-b border-gray-100 last:border-0"
                     >
-                      <td className="px-3 py-3 text-sm font-medium text-gray-800">
+                      <td className="max-w-55 truncate px-3 py-3 text-sm font-medium text-gray-800">
                         {dataset.title || "Untitled dataset"}
                       </td>
 

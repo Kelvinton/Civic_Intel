@@ -1,6 +1,6 @@
 
 import { useEffect } from "react";
-import { NavLink, useLocation } from "react-router-dom";
+import { NavLink} from "react-router-dom";
 import {
   LayoutDashboard,
   ShieldCheck,
@@ -26,7 +26,7 @@ const navigationGroups = [
     items: [
       {
         name: "Dashboard",
-        path: "/superadmin-preview",
+        path: "/superadmin",
         icon: LayoutDashboard,
       },
     ],
@@ -36,12 +36,12 @@ const navigationGroups = [
     items: [
       {
         name: "Approval Centre",
-        path: "/superadmin-preview/approvals",
+        path: "/superadmin/approvals",
         icon: ShieldCheck,
       },
       {
         name: "Admin Management",
-        path: "/superadmin-preview/admins",
+        path: "/superadmin/admins",
         icon: Users,
       },
       {
@@ -51,7 +51,7 @@ const navigationGroups = [
       },
       {
         name: "Security & Access",
-        path: "/superadmin-preview/security",
+        path: "/superadmin/security",
         icon: LockKeyhole,
       },
     ],
@@ -61,12 +61,12 @@ const navigationGroups = [
     items: [
       {
         name: "Data Governance",
-        path: "/superadmin-preview/data",
+        path: "/superadmin/data",
         icon: Database,
       },
       {
         name: "Quality Assurance",
-        path: "/superadmin-preview/quality",
+        path: "/superadmin/quality",
         icon: ClipboardCheck,
       },
       {
@@ -99,13 +99,7 @@ const navigationGroups = [
 ];
 
 function SuperAdminSideBar({ isOpen, onClose }) {
-  const location = useLocation();
-
-  const basePath = location.pathname.startsWith("/superadmin-preview")
-    ? "/superadmin-preview"
-    : "/superadmin";
-
-  const getSuperAdminPath = (path) => path.replace(/^\/superadmin(?:-preview)?/, basePath);
+  
   const { user, logout } = useAuth();
 
   useEffect(() => {
@@ -165,11 +159,8 @@ function SuperAdminSideBar({ isOpen, onClose }) {
                 return (
                   <NavLink
                     key={item.path}
-                    to={getSuperAdminPath(item.path)}
-                    end={
-                      item.path === "/superadmin-preview" ||
-                      item.path === "/superadmin"
-                    }
+                    to={item.path}
+                    end={item.path === "/superadmin"}
                     onClick={onClose}
                     className={({ isActive }) =>
                       `flex items-center gap-3 rounded-md px-3 py-2.5 text-sm transition ${

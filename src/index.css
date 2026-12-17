@@ -81,6 +81,18 @@ html, body {
 .article-content td {
   line-height: 1.6;
 }
+.article-content table {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.article-content th,
+.article-content td {
+  min-width: 120px;
+}
 
 /* Admin sidebar scrollbar */
 .admin-sidebar-scroll {
