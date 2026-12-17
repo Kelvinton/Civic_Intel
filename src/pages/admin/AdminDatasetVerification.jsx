@@ -51,7 +51,7 @@ function AdminDatasetVerification() {
     return (
         <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6">
             {/* Stepper */}
-            <div className="mb-8 overflow-x-auto rounded-xl border border-gray-100 bg-white p-5 shadow-sm">
+            <div className="mb-6 overflow-x-auto rounded-xl border border-gray-100 bg-white p-4 shadow-sm sm:mb-8 sm:p-5">
                 <div className="flex min-w-162.5 items-center justify-between">
                     {["Upload", "Metadata", "Preview", "Verification", "Q/A", "Publish"].map(
                     (step, index) => (
@@ -89,7 +89,7 @@ function AdminDatasetVerification() {
 
 
             {/* Verification card */}
-            <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
+            <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6 lg:p-8">
             <div className="mb-6">
                 <h1 className="text-2xl font-bold text-[#0B3C5D]">
                 Data Verification
@@ -104,7 +104,7 @@ function AdminDatasetVerification() {
             
             <div className="space-y-6">
             {/* Indicator review */}
-            <div className="rounded-xl border border-gray-100 bg-[#F8FAFB] p-5">
+            <div className="rounded-xl border border-gray-100 bg-[#F8FAFB] p-4 sm:p-5">
                 <h2 className="text-base font-semibold text-[#0B3C5D]">
                 Indicator Review
                 </h2>
@@ -117,7 +117,7 @@ function AdminDatasetVerification() {
                 {uploadedIndicators.map((item, index) => (
                     <div
                     key={`${item.indicator}-${index}`}
-                    className="flex items-center justify-between gap-3 rounded-lg border border-gray-100 bg-white p-3"
+                    className="flex flex-col gap-2 rounded-lg border border-gray-100 bg-white p-3 sm:flex-row sm:items-center sm:justify-between"
                     >
                     <div>
                         <p className="text-sm font-medium text-gray-800">
@@ -192,7 +192,7 @@ function AdminDatasetVerification() {
 
             
             {/* Navigation */}
-            <div className="mt-10 flex items-center justify-between border-t border-gray-100 pt-6">
+            <div className="mt-8 flex flex-col gap-3 border-t border-gray-100 pt-5 sm:mt-10 sm:flex-row sm:items-center sm:justify-between sm:pt-6">
             <button
                 type="button"
                 onClick={() =>
@@ -233,7 +233,7 @@ function AdminDatasetVerification() {
                     },
                 })
                 }
-                className="flex items-center gap-2 rounded-full bg-[#1F7A3F] px-8 py-3 text-sm font-semibold text-white transition hover:bg-[#176332] disabled:cursor-not-allowed disabled:opacity-40"
+                className="flex items-center gap-2 rounded-full bg-[#1F7A3F] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#176332] disabled:cursor-not-allowed disabled:opacity-40 w-full justify-center sm:w-auto sm:px-8"
             >
                 Continue 
                 <ArrowRight size={20} />

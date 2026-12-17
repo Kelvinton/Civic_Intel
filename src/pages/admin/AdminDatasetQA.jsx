@@ -119,7 +119,7 @@ function AdminDatasetQA() {
     return (
     <div>
         {/* Workflow steps */}
-        <div className="mb-8 overflow-x-auto rounded-xl border border-gray-100 bg-white p-5 shadow-sm">
+        <div className="mb-6 overflow-x-auto rounded-xl border border-gray-100 bg-white p-4 shadow-sm sm:mb-8 sm:p-5">
         <div className="flex min-w-162.5 items-center justify-between">
             {["Upload", "Metadata", "Preview", "Verification", "Q/A", "Publish"].map(
             (step, index) => (
@@ -156,8 +156,8 @@ function AdminDatasetQA() {
         </div>
 
         {/* Q/A heading */}
-        <div className="mb-8">
-        <h1 className="text-3xl font-bold text-[#0B3C5D]">
+       <div className="mb-6 sm:mb-8">
+        <h1 className="text-2xl font-bold text-[#0B3C5D] sm:text-3xl">
             Q/A
         </h1>
 
@@ -168,7 +168,7 @@ function AdminDatasetQA() {
         </div>
 
         {/* Conflict check result */}
-        <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
+        <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:p-6">
             <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
                 <div>
                 <h2 className="text-lg font-semibold text-[#0B3C5D]">
@@ -183,7 +183,7 @@ function AdminDatasetQA() {
                 type="button"
                 onClick={runConflictCheck}
                 disabled={checking}
-                className="rounded-full bg-[#1F7A3F] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#176332] disabled:cursor-not-allowed disabled:opacity-60"
+                className="w-full rounded-full bg-[#1F7A3F] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#176332] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto sm:px-6"
                 >
                 {checking ? "Checking records..." : "Run Conflict Check"}
                 </button>
@@ -275,7 +275,7 @@ function AdminDatasetQA() {
             )}
 
             {!checking && !checkError && checkCompleted && (
-  <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
+  <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
     <div className="rounded-xl bg-[#E7ECEF] p-4">
       <p className="text-xs text-gray-500">Uploaded rows checked</p>
       <p className="mt-1 text-2xl font-bold text-[#0B3C5D]">
@@ -309,7 +309,7 @@ function AdminDatasetQA() {
         </div>
 
         {/* Navigation */}
-        <div className="mt-10 flex items-center justify-between border-t border-gray-100 pt-6">
+        <div className="mt-8 flex flex-col-reverse gap-3 border-t border-gray-100 pt-5 sm:mt-10 sm:flex-row sm:items-center sm:justify-between sm:pt-6">
         <button
             type="button"
             onClick={() =>
@@ -351,7 +351,7 @@ function AdminDatasetQA() {
                     },
                 })
             }
-            className="flex items-center gap-2 rounded-full bg-[#1F7A3F] px-8 py-3 text-sm font-semibold text-white transition hover:bg-[#176332]"
+            className="flex w-full items-center justify-center gap-2 rounded-full bg-[#1F7A3F] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#176332] sm:w-auto sm:px-8"
         >
             Continue
             <ArrowRight size={16} />

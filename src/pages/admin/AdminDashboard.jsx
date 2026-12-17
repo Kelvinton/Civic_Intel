@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { ArrowUpRight } from "lucide-react";
 import { apiRequest, setResearchedSpotlight } from "../../api/api.js";
 
 function AdminDashboard() {
@@ -214,9 +215,9 @@ function AdminDashboard() {
 
   return (
     <div>
-      <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+      <div className="mb-6 flex flex-col gap-4 sm:mb-8 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-[#0B3C5D]">
+          <h1 className="text-2xl font-bold text-[#0B3C5D] sm:text-3xl">
             Dashboard
           </h1>
 
@@ -225,10 +226,10 @@ function AdminDashboard() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
           <Link
-            to="/admin-preview/upload"
-            className="rounded-full bg-[#1F7A3F] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#176332]"
+            to="/admin/data"
+            className="w-full rounded-full bg-[#1F7A3F] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#176332] sm:w-auto text-center"
           >
             + Add Project
           </Link>
@@ -236,7 +237,7 @@ function AdminDashboard() {
           <button
             type="button"
             onClick={handleExport}
-            className="rounded-full border border-[#0B3C5D] px-5 py-3 text-sm font-semibold text-[#0B3C5D] transition hover:bg-[#0B3C5D] hover:text-white"
+            className="w-full rounded-full border border-[#0B3C5D] px-5 py-3 text-sm font-semibold text-[#0B3C5D] transition hover:bg-[#0B3C5D] hover:text-white sm:w-auto text-center"
           >
             Export Data
           </button>
@@ -257,15 +258,15 @@ function AdminDashboard() {
 
       {!loading && !error && (
         <div>
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:gap-6 xl:grid-cols-4">
             <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
-              <div className="min-h-16.25 p-4">
+              <div className="min-h-16.25 p-4 sm:p-5">
                 <p className="text-sm font-medium text-[#0B3C5D]">
                   Total Published Datasets
                 </p>
               </div>
 
-              <div className="flex min-h-23.75 items-center justify-between bg-[#0B3C5D] p-4">
+              <div className="flex min-h-23.75 items-center justify-between bg-[#0B3C5D] p-4 sm:p-5">
                 <div>
                   <h2 className="text-2xl font-bold text-white">
                     {stats.publishedDatasets.toLocaleString()}
@@ -276,20 +277,20 @@ function AdminDashboard() {
                   </p>
                 </div>
 
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#0B3C5D]">
-                  →
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-[#0B3C5D]">
+                  <ArrowUpRight size={17} strokeWidth={2.5} />
                 </span>
               </div>
             </div>
 
             <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
-              <div className="min-h-16.25 p-4">
+              <div className="min-h-16.25 p-4 sm:p-5">
                 <p className="text-sm font-medium text-[#0B3C5D]">
                   Data Conflicts
                 </p>
               </div>
 
-              <div className="flex min-h-23.75  items-center justify-between bg-[#0B3C5D] p-4">
+              <div className="flex min-h-23.75 items-center justify-between bg-[#0B3C5D] p-4 sm:p-5">
                 <div>
                   <h2 className="text-2xl font-bold text-white">
                     {stats.pendingQA.toLocaleString()}
@@ -300,20 +301,20 @@ function AdminDashboard() {
                   </p>
                 </div>
 
-                <span className="flex h-8 w-8 min-w-8 shrink-0 items-center justify-center rounded-full bg-white text-[#0B3C5D]">
-                  →
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-[#0B3C5D]">
+                  <ArrowUpRight size={17} strokeWidth={2.5} />
                 </span>
               </div>
             </div>
 
             <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
-              <div className="min-h-16.25 p-4">
+              <div className="min-h-16.25 p-4 sm:p-5">
                 <p className="text-sm font-medium text-[#0B3C5D]">
                   Total Datasets
                 </p>
               </div>
 
-              <div className="flex min-h-23.75  items-center justify-between bg-[#0B3C5D] p-4">
+              <div className="flex min-h-23.75 items-center justify-between bg-[#0B3C5D] p-4 sm:p-5">
                 <div>
                   <h2 className="text-2xl font-bold text-white">
                     {stats.totalDatasets.toLocaleString()}
@@ -324,20 +325,20 @@ function AdminDashboard() {
                   </p>
                 </div>
 
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#0B3C5D]">
-                  →
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-[#0B3C5D]">
+                  <ArrowUpRight size={17} strokeWidth={2.5} />
                 </span>
               </div>
             </div>
 
             <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
-              <div className="min-h-16.25 p-4">
+              <div className="min-h-16.25 p-4 sm:p-5">
                 <p className="text-sm font-medium text-[#0B3C5D]">
                   Pending Publications
                 </p>
               </div>
 
-              <div className="flex min-h-23.75 items-center justify-between bg-[#0B3C5D] p-4">
+              <div className="flex min-h-23.75 items-center justify-between bg-[#0B3C5D] p-4 sm:p-5">
                 <div>
                   <h2 className="text-2xl font-bold text-white">
                     {stats.pendingPublications.toLocaleString()}
@@ -348,8 +349,8 @@ function AdminDashboard() {
                   </p>
                 </div>
 
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#0B3C5D]">
-                  →
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-[#0B3C5D]">
+                  <ArrowUpRight size={17} strokeWidth={2.5} />
                 </span>
               </div>
             </div>
@@ -360,7 +361,7 @@ function AdminDashboard() {
             {/* Left column */}
             <div className="space-y-6">
         
-              <div className="rounded-xl border border-gray-100 bg-white p-6 shadow-sm">
+              <div className="rounded-xl border border-gray-100 bg-white p-4 sm:p-6 shadow-sm">
                   <div className="mb-6 flex items-center justify-between">
                     <div>
                       <h2 className="text-lg font-bold text-[#0B3C5D]">
@@ -378,7 +379,7 @@ function AdminDashboard() {
                         No datasets available.
                       </p>
                     ) : (
-                      <table className="w-full text-left">
+                      <table className="min-w-150 w-full text-left">
                         <thead>
                           <tr className="border-b border-gray-100 text-xs uppercase text-gray-400">
                             <th className="px-3 py-2 font-semibold">Dataset</th>
@@ -421,7 +422,7 @@ function AdminDashboard() {
                   </div>
               </div>
 
-              <section className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+              <section className="rounded-2xl border border-gray-200 bg-white p-4 sm:p-6 shadow-sm">
                 <div className="mb-6">
                   <h2 className="text-lg font-semibold text-gray-900">
                     State Under Spotlight
@@ -536,7 +537,7 @@ function AdminDashboard() {
                     type="button"
                     onClick={handleSaveSpotlight}
                     disabled={spotlightSaving || spotlightLoading || !spotlightForm.state}
-                    className="rounded-lg bg-green-700 px-5 py-3 text-sm font-medium text-white transition hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="w-full rounded-lg bg-green-700 px-5 py-3 text-sm font-medium text-white transition hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
                   >
                     {spotlightSaving ? "Saving..." : "Save Spotlight"}
                   </button>
@@ -544,7 +545,7 @@ function AdminDashboard() {
               </section>
 
 
-              <div className="rounded-xl border border-gray-100 bg-white p-6 shadow-sm">
+              <div className="rounded-xl border border-gray-100 bg-white p-4 sm:p-6 shadow-sm">
                 <div className="mb-6">
                   <h2 className="text-lg font-bold text-[#0B3C5D]">
                     Recent Conflicts
@@ -567,7 +568,7 @@ function AdminDashboard() {
                   </div>
                 ) : (
                   <div className="overflow-x-auto">
-                    <table className="w-full text-left">
+                    <table className="min-w-120 w-full text-left">
                       <thead>
                         <tr className="border-b border-gray-100 text-xs uppercase text-gray-400 ">
                           <th className="px-3 py-2 font-semibold">Dataset</th>
@@ -605,7 +606,7 @@ function AdminDashboard() {
 
             {/* Right column */}
             <div className="space-y-6">
-              <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
+              <div className="rounded-2xl border border-gray-100 bg-white p-4 sm:p-6 shadow-sm">
                 <h2 className="text-lg font-bold text-[#0B3C5D]">
                   Publish Progress
                 </h2>
@@ -667,7 +668,7 @@ function AdminDashboard() {
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
+              <div className="rounded-2xl border border-gray-100 bg-white p-4 sm:p-6 shadow-sm">
                 <h2 className="text-lg font-bold text-[#0B3C5D]">
                   Analytics & Reports
                 </h2>
@@ -699,7 +700,7 @@ function AdminDashboard() {
                     const maximum = Math.max(...items.map((item) => item.value), 1);
 
                     return (
-                      <div className="flex h-48 items-end justify-around gap-5 border-b border-gray-200 px-2">
+                      <div className="flex h-48 items-end justify-around gap-3 border-b border-gray-200 px-2 sm:gap-5">
                         {items.map((item) => (
                           <div
                             key={item.label}
@@ -730,7 +731,7 @@ function AdminDashboard() {
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
+              <div className="rounded-2xl border border-gray-100 bg-white p-4 sm:p-6 shadow-sm">
                 <h2 className="text-lg font-bold text-[#0B3C5D]">
                   Reminders
                 </h2>

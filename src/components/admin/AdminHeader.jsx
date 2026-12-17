@@ -1,11 +1,11 @@
 
 import { useState, useEffect, useRef } from "react";
-import { Search, Bell, ChevronDown } from "lucide-react";
+import { Search, Bell, ChevronDown, Menu } from "lucide-react";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { useNavigate } from "react-router-dom";
 import { searchAdmin } from "../../utility/adminSearch.js";
 
-function AdminHeader() {
+function AdminHeader({ onMenuClick }) {
   const { user } = useAuth();
   const navigate = useNavigate();
 
@@ -77,11 +77,12 @@ function AdminHeader() {
     .toUpperCase();
 
   return (
-    <header className="flex h-23 w-full items-center justify-between border-b border-gray-100 bg-white px-8">
+    <header className="flex h-16 sm:h-20 lg:h-23 w-full items-center gap-3 border-b border-gray-100 bg-white px-4 sm:px-6 lg:px-8">
 
       {/* Search */}
-      <div ref={searchRef} className="relative w-full max-w-105">
+      <div ref={searchRef} className="relative min-w-0 flex-1 max-w-105">
         <div className="flex items-center gap-3 rounded-lg border border-gray-200 bg-[#F8FAFC] px-4 py-3">
+          
           <Search size={19} className="shrink-0 text-gray-400" />
 
           <input
@@ -104,6 +105,16 @@ function AdminHeader() {
             placeholder="Search admin..."
             className="w-full bg-transparent text-sm text-[#0B3C5D] outline-none placeholder:text-gray-400"
           />
+
+          <button
+            type="button"
+            onClick={onMenuClick}
+            className="shrink-0 rounded-lg p-2 text-[#0B3C5D] transition hover:bg-[#E7ECEF] lg:hidden"
+            aria-label="Open navigation menu"
+          >
+            <Menu size={23} />
+          </button>
+          
         </div>
 
         {/* Search Results */}
@@ -154,7 +165,7 @@ function AdminHeader() {
       </div>
 
       {/* Right section */}
-      <div className="ml-6 flex shrink-0 items-center gap-7">
+      <div className="flex shrink-0 items-center gap-3 sm:ml-4 sm:gap-5 lg:gap-7">
         {/* Notifications */}
         <div className="relative">
           <Bell size={22} className="text-[#0B3C5D]" />

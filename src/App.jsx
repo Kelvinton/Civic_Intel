@@ -53,7 +53,7 @@ const SuperAdminDashboard = lazy(() => import("./pages/superadmin/SuperAdminDash
 const SuperAdminAdmins = lazy(() => import("./pages/superadmin/SuperAdminAdmins.jsx"));
 const SuperAdminUsers = lazy(() => import("./pages/superadmin/SuperAdminUsers.jsx"));
 const SuperAdminApprovals = lazy(() => import("./pages/superadmin/SuperAdminApprovals.jsx"));
-const SuperAdminSecurity = lazy(() => import("./pages/superadmin/SuperAdminSecurity"));
+const SuperAdminSecurity = lazy(() => import("./pages/superadmin/SuperAdminSecurity.jsx"));
 const SuperAdminDataGovernance = lazy(() => import("./pages/superadmin/SuperAdminDataGovernance.jsx"));
 const SuperAdminQualityAssurance = lazy(() => import("./pages/superadmin/SuperAdminQualityAssurance.jsx"));
 const SuperAdminMedia = lazy(() => import("./pages/superadmin/SuperAdminMedia.jsx"));
@@ -142,6 +142,28 @@ function RequireSuperAdmin() {
   return <Outlet />;
 }
 
+function RootRedirect() {
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center text-[#0B3C5D]">
+        Checking your session...
+      </div>
+    );
+  }
+
+  if (user?.role === "super_admin") {
+    return <Navigate to="/superadmin" replace />;
+  }
+
+  if (user?.role === "admin") {
+    return <Navigate to="/admin" replace />;
+  }
+
+  return <Home />;
+}
+
 function AppContent() {
   const { isLoggedIn, login, signup, logout } = useAuth();
   const location = useLocation();
@@ -226,7 +248,7 @@ function AppContent() {
           }
         >
 
-          <Route path="/" element={<Home />} />
+          <Route path="/" element={<RootRedirect />} />
           <Route path="/profile" element={<Account />} />
           <Route path="/health" element={<Health />} />
           <Route path="/education" element={<Education />} />
@@ -244,37 +266,19 @@ function AppContent() {
         </Route>
 
 
-        {/* Administration Preview Routes */}
-        <Route element={<RequireAdmin />}>
-          <Route path="/admin-preview" element={<AdminLayout />}>
-            <Route index element={<AdminDashboard />} />
-            <Route path="data" element={<AdminDataIngest />} />
-            <Route path="upload" element={<AdminDatasetUpload />} />
-            <Route path="upload/metadata" element={<AdminDatasetMetadata />} />
-            <Route path="upload/preview" element={<AdminDatasetPreview />} />
-            <Route path="upload/verification" element={<AdminDatasetVerification />} />
-            <Route path="upload/qa" element={<AdminDatasetQA />} />
-            <Route path="upload/publish" element={<AdminDatasetPublish />} />
-            <Route path="publishing" element={<AdminPublishQueue />} />
-            <Route path="conflicts" element={<AdminConflicts />} />
-            <Route path="analytics" element={<AdminAnalytics />} />
-            <Route path="polls" element={<AdminPolls />} />
-            <Route path="content" element={<AdminContent />} />
-            <Route path="settings" element={<AdminSettings />} />
-
-          </Route>
-        </Route>
+        
 
         {/* Administration Routes */}
         <Route element={<RequireAdmin />}>
             <Route path="/admin" element={<AdminLayout />}>
               <Route index element={<AdminDashboard />} />
+              <Route path="data" element={<AdminDataIngest />} />
               <Route path="upload" element={<AdminDatasetUpload />} />
               <Route path="upload/metadata" element={<AdminDatasetMetadata />} />
               <Route path="upload/preview" element={<AdminDatasetPreview />} />
               <Route path="upload/verification" element={<AdminDatasetVerification />} />
               <Route path="upload/qa" element={<AdminDatasetQA />} />
-              <Route path="data" element={<AdminDataIngest />} />
+              <Route path="upload/publish" element={<AdminDatasetPublish />} />
               <Route path="publishing" element={<AdminPublishQueue />} />
               <Route path="conflicts" element={<AdminConflicts />} />
               <Route path="analytics" element={<AdminAnalytics />} />
@@ -284,25 +288,6 @@ function AppContent() {
             </Route>
         </Route>
 
-        {/* Super Admin Preview Routes */}
-        <Route element={<RequireSuperAdmin />}>
-            <Route
-              path="/superadmin-preview"
-              element={<SuperAdminLayout />}
-            >
-              <Route index element={<SuperAdminDashboard />} />
-              <Route path="admins" element={<SuperAdminAdmins />} />
-              <Route path="users" element={<SuperAdminUsers />} />
-              <Route path="approvals" element={<SuperAdminApprovals />} />
-              <Route path="security" element={<SuperAdminSecurity /> }/>
-              <Route path="data" element={<SuperAdminDataGovernance />}/>
-              <Route path="quality" element={<SuperAdminQualityAssurance />}/>
-              <Route path="media" element={<SuperAdminMedia />} />
-              <Route path="analytics" element={<SuperAdminAnalytics />} />
-              <Route path="audit" element={<SuperAdminAudit />} />
-              <Route path="settings" element={<SuperAdminSettings />} />
-            </Route>
-        </Route>
 
         {/* Super Admin Routes */}
         <Route element={<RequireSuperAdmin />}>

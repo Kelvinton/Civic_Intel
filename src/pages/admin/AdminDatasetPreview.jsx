@@ -445,7 +445,7 @@ function AdminDatasetPreview() {
   return (
     <div>
       {/* Workflow steps */}
-      <div className="mb-8 overflow-x-auto rounded-xl border border-gray-100 bg-white p-5 shadow-sm">
+      <div className="mb-6 overflow-x-auto rounded-xl border border-gray-100 bg-white p-4 shadow-sm sm:mb-8 sm:p-5">
         <div className="flex min-w-162.5 items-center justify-between">
           {["Upload", "Metadata", "Preview", "Verification", "Q/A", "Publish"].map(
             (step, index) => (
@@ -481,8 +481,8 @@ function AdminDatasetPreview() {
       </div>
 
       {/* Heading */}
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-[#0B3C5D]">
+      <div className="mb-6 sm:mb-8">
+        <h1 className="text-2xl sm:text-3xl font-bold text-[#0B3C5D]">
           Preview
         </h1>
         <p className="mt-2 text-sm text-gray-500">
@@ -493,7 +493,7 @@ function AdminDatasetPreview() {
 
       
       {/* Column Decisions */}
-      <div className="mb-6 rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
+      <div className="mb-6 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:p-6">
         <div className="mb-5">
           <h2 className="text-lg font-semibold text-[#0B3C5D]">
             Column Decisions
@@ -710,7 +710,7 @@ function AdminDatasetPreview() {
 
 
       {/* Indicator matching */}
-      <div className="mb-6 rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
+      <div className="mb-6 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:p-6">
         <div className="mb-5">
           <h2 className="text-lg font-semibold text-[#0B3C5D]">
             Indicator Matching
@@ -771,7 +771,7 @@ function AdminDatasetPreview() {
       </div>
 
       {/* Preview table */}
-      <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
+      <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:p-6">
         {loading ? (
           <p className="py-12 text-center text-sm text-gray-500">
             Reading dataset...
@@ -831,7 +831,7 @@ function AdminDatasetPreview() {
           href={fileUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-5 flex items-center gap-3 rounded-xl border border-green-100 bg-green-50 p-4 transition hover:border-[#1F7A3F] hover:bg-green-100"
+          className="mt-5 flex flex-wrap items-center gap-3 rounded-xl border border-green-100 bg-green-50 p-3 transition hover:border-[#1F7A3F] hover:bg-green-100 sm:flex-nowrap sm:p-4"
           title="Click to open the uploaded file"
         >
           <FileSpreadsheet className="h-9 w-9 shrink-0 text-[#1F7A3F]" />
@@ -855,7 +855,7 @@ function AdminDatasetPreview() {
         
 
       {/* Navigation */}
-      <div className="mt-8 flex items-center justify-between">
+      <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
         <button
           type="button"
           onClick={() =>
@@ -883,7 +883,7 @@ function AdminDatasetPreview() {
             indicatorLoading
           }
           onClick={handleContinue}
-          className="flex items-center gap-2 rounded-full bg-[#1F7A3F] px-8 py-3 text-sm font-semibold text-white transition hover:bg-[#176332] disabled:cursor-not-allowed disabled:opacity-40"
+          className="flex items-center gap-2 rounded-full bg-[#1F7A3F] px-6 sm:px-8 py-3 text-sm font-semibold text-white transition hover:bg-[#176332] disabled:cursor-not-allowed disabled:opacity-40"
         >
           Continue
           <ArrowRight size={16} />
@@ -910,12 +910,12 @@ function AdminDatasetPreview() {
               {modal.message}
             </p>
 
-            <div className="mt-6 flex justify-end gap-3">
+            <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
               {modal.type === "confirm" && (
                 <button
                   type="button"
                   onClick={closeModal}
-                  className="rounded-full border border-gray-300 px-5 py-2.5 text-sm font-semibold text-gray-600 transition hover:bg-gray-50"
+                  className="rounded-full border border-gray-300 px-5 py-2.5 text-sm font-semibold text-gray-600 transition hover:bg-gray-50 w-full sm:w-auto"
                 >
                   Cancel
                 </button>
@@ -928,7 +928,7 @@ function AdminDatasetPreview() {
                     ? handleModalConfirm
                     : closeModal
                 }
-                className="rounded-full bg-[#1F7A3F] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#176332]"
+                className="rounded-full bg-[#1F7A3F] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#176332] w-full sm:w-auto"
               >
                 {modal.type === "confirm" ? "Continue" : "Got it"}
               </button>
