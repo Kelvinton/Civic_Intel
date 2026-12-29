@@ -35,22 +35,22 @@ function AdminAnalytics() {
   const [reportsLoading, setReportsLoading] = useState(true);
   const [reportsError, setReportsError] = useState("");
   const [reportTypes, setReportTypes] = useState([]);
-const [reportTypesLoading, setReportTypesLoading] = useState(true);
+  const [reportTypesLoading, setReportTypesLoading] = useState(true);
 
-const [showGenerateForm, setShowGenerateForm] = useState(false);
-const [activeReportAction, setActiveReportAction] = useState(null);
+  const [showGenerateForm, setShowGenerateForm] = useState(false);
+  const [activeReportAction, setActiveReportAction] = useState(null);
 
-const [generationForm, setGenerationForm] = useState({
-  report_type: "",
-  format: "pdf",
-  date_from: "",
-  date_to: "",
-  sector: "",
-  publisher: "",
-});
+  const [generationForm, setGenerationForm] = useState({
+    report_type: "",
+    format: "pdf",
+    date_from: "",
+    date_to: "",
+    sector: "",
+    publisher: "",
+  });
 
-const [generatingReport, setGeneratingReport] = useState(false);
-const [generationError, setGenerationError] = useState("");
+  const [generatingReport, setGeneratingReport] = useState(false);
+  const [generationError, setGenerationError] = useState("");
   const [availableFilters, setAvailableFilters] = useState({
     publishers: [],
     sectors: [],
@@ -61,6 +61,7 @@ const [generationError, setGenerationError] = useState("");
   const [summaryLoading, setSummaryLoading] = useState(true);
   const [summaryError, setSummaryError] = useState("");
 
+  // Load the available publishers and sectors used to filter the analytics dashboard.
   useEffect(() => {
     let isMounted = true;
 
@@ -86,6 +87,8 @@ const [generationError, setGenerationError] = useState("");
     };
   }, []);
 
+
+  // Fetch analytics summary data using the currently selected sector and publisher filters.
   useEffect(() => {
     let isMounted = true;
 
@@ -134,65 +137,66 @@ const [generationError, setGenerationError] = useState("");
   }, [selectedSector, selectedPublisher]);
 
   useEffect(() => {
-  let isMounted = true;
+    let isMounted = true;
 
-  const loadReports = async () => {
-    try {
-      setReportsLoading(true);
-      setReportsError("");
+    const loadReports = async () => {
+      try {
+        setReportsLoading(true);
+        setReportsError("");
 
-      const data = await apiRequest("/analytics/reports");
+        const data = await apiRequest("/analytics/reports");
 
-      if (isMounted) {
-        setReports(data.items || []);
-        setReportsTotal(data.total || 0);
+        if (isMounted) {
+          setReports(data.items || []);
+          setReportsTotal(data.total || 0);
+        }
+      } catch (error) {
+        console.error("Unable to load reports:", error);
+
+        if (isMounted) {
+          setReportsError("Unable to load reports.");
+        }
+      } finally {
+        if (isMounted) {
+          setReportsLoading(false);
+        }
       }
-    } catch (error) {
-      console.error("Unable to load reports:", error);
+    };
 
-      if (isMounted) {
-        setReportsError("Unable to load reports.");
+    loadReports();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const loadReportTypes = async () => {
+      try {
+        const data = await apiRequest("/analytics/report-types");
+
+        if (isMounted) {
+          setReportTypes(data.types || []);
+        }
+      } catch (error) {
+        console.error("Unable to load report types:", error);
+      } finally {
+        if (isMounted) {
+          setReportTypesLoading(false);
+        }
       }
-    } finally {
-      if (isMounted) {
-        setReportsLoading(false);
-      }
-    }
-  };
+    };
 
-  loadReports();
+    loadReportTypes();
 
-  return () => {
-    isMounted = false;
-  };
-}, []);
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
-useEffect(() => {
-  let isMounted = true;
-
-  const loadReportTypes = async () => {
-    try {
-      const data = await apiRequest("/analytics/report-types");
-
-      if (isMounted) {
-        setReportTypes(data.types || []);
-      }
-    } catch (error) {
-      console.error("Unable to load report types:", error);
-    } finally {
-      if (isMounted) {
-        setReportTypesLoading(false);
-      }
-    }
-  };
-
-  loadReportTypes();
-
-  return () => {
-    isMounted = false;
-  };
-}, []);
-
+  // Filter reports by name and category, then sort them by generation date.
   const filteredReports = reports
   .filter((report) =>
     (report.name || "")
@@ -209,7 +213,11 @@ useEffect(() => {
       : new Date(a.generated_at) - new Date(b.generated_at)
   );
 
-    const activityData = analyticsSummary?.activity?.buckets || [];
+  // Read the activity buckets from the analytics response; use an empty array if unavailable.
+  const activityData = analyticsSummary?.activity?.buckets || [];
+
+    // Validate the report settings, build the request payload, generate the report,
+    // then refresh the report list and reset the form after a successful response.
     const handleGenerateReport = async () => {
         if (!generationForm.report_type) {
             setGenerationError("Please select a report type.");
@@ -281,6 +289,9 @@ useEffect(() => {
         }
     };
 
+
+    // Fetch the report as a file, open it in a new browser tab,
+    // and revoke the temporary object URL after use.
     const handleViewReport = async (report) => {
         try {
             setActiveReportAction(`${report.id}-view`);
@@ -301,6 +312,8 @@ useEffect(() => {
         }
     };
 
+    // Fetch the report file, create a temporary download link,
+    // trigger the browser download, and clean up the temporary resources.
     const handleDownloadReport = async (report) => {
         try {
             setActiveReportAction(`${report.id}-download`);
@@ -327,7 +340,7 @@ useEffect(() => {
     };
 
   return (
-    <div className="space-y-7">
+    <div className="min-w-0 space-y-7">
       {/* Page heading */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
         <div>
@@ -398,7 +411,7 @@ useEffect(() => {
         <section className="rounded-2xl bg-white p-4 shadow-sm sm:p-6">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <h2 className="text-xl font-semibold text-[#102F43]">
+              <h2 className="text-base font-semibold text-[#102F43] sm:text-xl">
                 Ingestion & Publishing Activity
               </h2>
               <p className="mt-1 text-xs text-gray-500">
@@ -483,8 +496,8 @@ useEffect(() => {
 
         {/* Conflict resolution */}
         <section className="rounded-2xl bg-white p-4 shadow-sm sm:p-6">
-        <h2 className="text-xl font-semibold text-[#102F43]">
-            Conflict Resolution
+        <h2 className="text-base font-semibold text-[#102F43] sm:text-xl">
+          Conflict Resolution
         </h2>
 
         <p className="mt-1 text-xs text-gray-500">
@@ -495,7 +508,7 @@ useEffect(() => {
                 : `${analyticsSummary?.conflicts?.detected ?? 0} conflicts identified this period`}
         </p>
 
-        <div className="mt-7 flex flex-wrap items-center justify-center gap-5">
+        <div className="mt-7 flex flex-col items-center justify-center gap-5 min-[400px]:flex-row">
             <div
             className="flex h-36 w-36 shrink-0 items-center justify-center rounded-full"
             style={{
@@ -518,7 +531,7 @@ useEffect(() => {
             </div>
             </div>
 
-            <div className="space-y-5 text-xs text-gray-600">
+            <div className="flex gap-8 space-y-0 text-xs text-gray-600 min-[400px]:block min-[400px]:space-y-5">
             <div>
                 <p className="mb-1 text-sm font-medium text-[#0B3C5D]">
                 {summaryLoading
@@ -562,8 +575,8 @@ useEffect(() => {
         <div className="p-4 sm:p-6">
           <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
             <div className="flex flex-wrap items-center gap-3">
-                <h2 className="text-xl font-semibold text-[#102F43]">
-                    Report Library
+                <h2 className="text-base font-semibold text-[#102F43] sm:text-xl">
+                  Report Library
                 </h2>
 
                 <span className="rounded-full bg-[#E7ECEF] px-3 py-1 text-xs text-[#0B3C5D]">
@@ -587,191 +600,191 @@ useEffect(() => {
           </div>
 
           {showGenerateForm && (
-  <div className="mt-6 rounded-2xl border border-gray-200 bg-[#F8FAFC] p-4 sm:p-5">
-    <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
-      <div>
-        <h3 className="text-lg font-semibold text-[#0B3C5D]">
-          Generate a Report
-        </h3>
-        <p className="mt-1 text-xs text-gray-500">
-          Choose a report type, format and optional filters.
-        </p>
-      </div>
+            <div className="mt-6 rounded-2xl border border-gray-200 bg-[#F8FAFC] p-4 sm:p-5">
+              <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <h3 className="text-base font-semibold text-[#0B3C5D] sm:text-lg">
+                    Generate a Report
+                  </h3>
+                  <p className="mt-1 text-xs text-gray-500">
+                    Choose a report type, format and optional filters.
+                  </p>
+                </div>
 
-      <button
-        type="button"
-        onClick={() => setShowGenerateForm(false)}
-        className="text-sm text-gray-500 hover:text-gray-800"
-      >
-        Cancel
-      </button>
-    </div>
+                <button
+                  type="button"
+                  onClick={() => setShowGenerateForm(false)}
+                  className="text-sm text-gray-500 hover:text-gray-800"
+                >
+                  Cancel
+                </button>
+              </div>
 
-    {reportTypesLoading ? (
-      <p className="text-sm text-gray-500">Loading report types...</p>
-    ) : (
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <div>
-          <label className="mb-2 block text-xs font-medium text-[#0B3C5D]">
-            Report type
-          </label>
+              {reportTypesLoading ? (
+                <p className="text-sm text-gray-500">Loading report types...</p>
+              ) : (
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                  <div>
+                    <label className="mb-2 block text-xs font-medium text-[#0B3C5D]">
+                      Report type
+                    </label>
 
-          <select
-            value={generationForm.report_type}
-            onChange={(event) =>
-              setGenerationForm((prev) => ({
-                ...prev,
-                report_type: event.target.value,
-              }))
-            }
-            className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm outline-none"
-          >
-            <option value="">Select a report</option>
+                    <select
+                      value={generationForm.report_type}
+                      onChange={(event) =>
+                        setGenerationForm((prev) => ({
+                          ...prev,
+                          report_type: event.target.value,
+                        }))
+                      }
+                      className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm outline-none"
+                    >
+                      <option value="">Select a report</option>
 
-            {reportTypes.map((type) => (
-              <option key={type.key} value={type.key}>
-                {type.name}
-              </option>
-            ))}
-          </select>
-        </div>
+                      {reportTypes.map((type) => (
+                        <option key={type.key} value={type.key}>
+                          {type.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
 
-        <div>
-          <label className="mb-2 block text-xs font-medium text-[#0B3C5D]">
-            File format
-          </label>
+                  <div>
+                    <label className="mb-2 block text-xs font-medium text-[#0B3C5D]">
+                      File format
+                    </label>
 
-          <select
-            value={generationForm.format}
-            onChange={(event) =>
-              setGenerationForm((prev) => ({
-                ...prev,
-                format: event.target.value,
-              }))
-            }
-            className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm outline-none"
-          >
-            {(reportTypes.find(
-              (type) => type.key === generationForm.report_type
-            )?.formats || ["pdf", "csv", "xlsx"]).map((format) => (
-              <option key={format} value={format}>
-                {format.toUpperCase()}
-              </option>
-            ))}
-          </select>
-        </div>
+                    <select
+                      value={generationForm.format}
+                      onChange={(event) =>
+                        setGenerationForm((prev) => ({
+                          ...prev,
+                          format: event.target.value,
+                        }))
+                      }
+                      className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm outline-none"
+                    >
+                      {(reportTypes.find(
+                        (type) => type.key === generationForm.report_type
+                      )?.formats || ["pdf", "csv", "xlsx"]).map((format) => (
+                        <option key={format} value={format}>
+                          {format.toUpperCase()}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
 
-        <div>
-          <label className="mb-2 block text-xs font-medium text-[#0B3C5D]">
-            Start date (optional)
-          </label>
+                  <div>
+                    <label className="mb-2 block text-xs font-medium text-[#0B3C5D]">
+                      Start date (optional)
+                    </label>
 
-          <input
-            type="date"
-            value={generationForm.date_from}
-            onChange={(event) =>
-              setGenerationForm((prev) => ({
-                ...prev,
-                date_from: event.target.value,
-              }))
-            }
-            className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm outline-none"
-          />
-        </div>
+                    <input
+                      type="date"
+                      value={generationForm.date_from}
+                      onChange={(event) =>
+                        setGenerationForm((prev) => ({
+                          ...prev,
+                          date_from: event.target.value,
+                        }))
+                      }
+                      className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm outline-none"
+                    />
+                  </div>
 
-        <div>
-          <label className="mb-2 block text-xs font-medium text-[#0B3C5D]">
-            End date (optional)
-          </label>
+                  <div>
+                    <label className="mb-2 block text-xs font-medium text-[#0B3C5D]">
+                      End date (optional)
+                    </label>
 
-          <input
-            type="date"
-            value={generationForm.date_to}
-            onChange={(event) =>
-              setGenerationForm((prev) => ({
-                ...prev,
-                date_to: event.target.value,
-              }))
-            }
-            className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm outline-none"
-          />
-        </div>
+                    <input
+                      type="date"
+                      value={generationForm.date_to}
+                      onChange={(event) =>
+                        setGenerationForm((prev) => ({
+                          ...prev,
+                          date_to: event.target.value,
+                        }))
+                      }
+                      className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm outline-none"
+                    />
+                  </div>
 
-        <div>
-          <label className="mb-2 block text-xs font-medium text-[#0B3C5D]">
-            Sector (optional)
-          </label>
+                  <div>
+                    <label className="mb-2 block text-xs font-medium text-[#0B3C5D]">
+                      Sector (optional)
+                    </label>
 
-          <select
-            value={generationForm.sector}
-            onChange={(event) =>
-              setGenerationForm((prev) => ({
-                ...prev,
-                sector: event.target.value,
-              }))
-            }
-            className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm outline-none"
-          >
-            <option value="">All sectors</option>
+                    <select
+                      value={generationForm.sector}
+                      onChange={(event) =>
+                        setGenerationForm((prev) => ({
+                          ...prev,
+                          sector: event.target.value,
+                        }))
+                      }
+                      className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm outline-none"
+                    >
+                      <option value="">All sectors</option>
 
-            {availableFilters.sectors.map((sector) => (
-              <option key={sector} value={sector}>
-                {sector}
-              </option>
-            ))}
-          </select>
-        </div>
+                      {availableFilters.sectors.map((sector) => (
+                        <option key={sector} value={sector}>
+                          {sector}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
 
-        <div>
-          <label className="mb-2 block text-xs font-medium text-[#0B3C5D]">
-            Publisher (optional)
-          </label>
+                  <div>
+                    <label className="mb-2 block text-xs font-medium text-[#0B3C5D]">
+                      Publisher (optional)
+                    </label>
 
-          <select
-            value={generationForm.publisher}
-            onChange={(event) =>
-              setGenerationForm((prev) => ({
-                ...prev,
-                publisher: event.target.value,
-              }))
-            }
-            className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm outline-none"
-          >
-            <option value="">All publishers</option>
+                    <select
+                      value={generationForm.publisher}
+                      onChange={(event) =>
+                        setGenerationForm((prev) => ({
+                          ...prev,
+                          publisher: event.target.value,
+                        }))
+                      }
+                      className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm outline-none"
+                    >
+                      <option value="">All publishers</option>
 
-            {availableFilters.publishers.map((publisher) => (
-              <option key={publisher} value={publisher}>
-                {publisher}
-              </option>
-            ))}
-          </select>
-        </div>
-      </div>
-    )}
+                      {availableFilters.publishers.map((publisher) => (
+                        <option key={publisher} value={publisher}>
+                          {publisher}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              )}
 
-    {generationError && (
-      <p className="mt-4 text-sm text-red-600">
-        {generationError}
-      </p>
-    )}
+              {generationError && (
+                <p className="mt-4 wrap-break-word text-xs text-red-600 sm:text-sm">
+                  {generationError}
+                </p>
+              )}
 
-    <div className="mt-5 flex justify-end">
-      <button
-        type="button"
-        onClick={handleGenerateReport}
-        disabled={generatingReport || !generationForm.report_type}
-        className="w-full rounded-full bg-[#0B3C5D] px-6 py-3 text-sm font-medium text-white transition hover:bg-[#082D46] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
-      >
-        Generate Report
-      </button>
-    </div>
-  </div>
-)}
+              <div className="mt-5 flex justify-end">
+                <button
+                  type="button"
+                  onClick={handleGenerateReport}
+                  disabled={generatingReport || !generationForm.report_type}
+                  className="w-full rounded-full bg-[#0B3C5D] px-6 py-3 text-sm font-medium text-white transition hover:bg-[#082D46] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+                >
+                  Generate Report
+                </button>
+              </div>
+            </div>
+          )}
 
           {/* Search and filters */}
           <div className="mt-6 flex flex-col gap-3 lg:flex-row lg:items-end">
             <div className="flex-1">
-              <label className="mb-2 block text-xs text-[#0B3C5D]">
+              <label className="mb-2 block text-[11px] text-[#0B3C5D] sm:text-xs">
                 Search reports
               </label>
               <input
@@ -812,9 +825,9 @@ useEffect(() => {
         </div>
 
         {/* Report table */}
-        <div className="overflow-x-auto">
+        <div className="w-full overflow-x-auto overscroll-x-contain">
           <table className="w-full min-w-212.5 text-left">
-            <thead className="bg-[#E7ECEF] text-[11px] font-medium uppercase text-[#0B3C5D]">
+            <thead className="bg-[#E7ECEF] text-[10px] font-medium uppercase text-[#0B3C5D] sm:text-[11px]">
               <tr>
                 <th className="px-5 py-3">Report name</th>
                 <th className="px-5 py-3">Category</th>
@@ -840,26 +853,26 @@ useEffect(() => {
                 </tr>
                 ) : filteredReports.map((report) => (
                 <tr key={report.id} className="text-xs text-gray-600">
-                    <td className="px-5 py-4">
-                    <div className="text-sm font-semibold text-[#0B3C5D]">
-                        {report.name}
+                    <td className="px-3 py-4 sm:px-5">
+                    <div className="max-w-40 wrap-break-word text-sm font-semibold text-[#0B3C5D] sm:max-w-none">
+                      {report.name}
                     </div>
-                    <p className="mt-1">
-                        {report.publisher || report.generated_by || "CivicIntel"}
+                    <p className="mt-1 max-w-40 wrap-break-word text-xs sm:max-w-none">
+                      {report.publisher || report.generated_by || "CivicIntel"}
                     </p>
                     </td>
 
-                    <td className="px-5 py-4">{report.category || report.report_type}</td>
+                    <td className="px-3 py-4 sm:px-5">{report.category || report.report_type}</td>
 
-                    <td className="px-5 py-4">{report.sector || "All sectors"}</td>
+                    <td className="px-3 py-4 sm:px-5">{report.sector || "All sectors"}</td>
 
-                    <td className="px-5 py-4">
+                    <td className="px-3 py-4 sm:px-5">
                     {report.generated_at
                         ? new Date(report.generated_at).toLocaleDateString()
                         : "—"}
                     </td>
 
-                    <td className="px-5 py-4">
+                    <td className="px-3 py-4 sm:px-5">
                     <span className="font-medium uppercase text-[#0B3C5D]">
                         {report.format || "—"}
                     </span>
@@ -870,7 +883,7 @@ useEffect(() => {
                     </p>
                     </td>
 
-                    <td className="px-5 py-4">
+                    <td className="px-3 py-4 sm:px-5">
                     <div className="flex items-center gap-4 whitespace-nowrap">
                         <button
                         type="button"

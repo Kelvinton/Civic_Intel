@@ -85,7 +85,7 @@ function AdminDatasetUpload() {
       </div>
 
       {/* Workflow steps */}
-      <div className="mb-6 overflow-x-auto rounded-xl border border-gray-100 bg-white p-4 shadow-sm sm:mb-8 sm:p-5">
+      <div className="mb-6 w-full overflow-x-auto overscroll-x-contain rounded-xl border border-gray-100 bg-white p-3 shadow-sm sm:mb-8 sm:p-5">
         <div className="flex min-w-162.5 items-center justify-between">
           {["Upload", "Metadata", "Preview", "Verification", "Q/A", "Publish"].map(
             (step, index) => (
@@ -120,13 +120,13 @@ function AdminDatasetUpload() {
       </div>
 
       {/* Upload card */}
-      <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:p-6 lg:p-8">
+      <div className="min-w-0 rounded-2xl border border-gray-100 bg-white p-3 shadow-sm sm:p-6 lg:p-8">
         <div className="mb-6">
           <h2 className="text-lg font-bold text-[#0B3C5D]">
             Upload Dataset File
           </h2>
 
-          <p className="mt-2 text-sm text-gray-500">
+          <p className="mt-2 text-xs leading-relaxed text-gray-500 sm:text-sm">
             Upload your dataset in CSV or Excel format. The original raw file
             will be preserved and never overwritten.
           </p>
@@ -148,7 +148,7 @@ function AdminDatasetUpload() {
           onDragLeave={() => setIsDragging(false)}
           onDrop={handleDrop}
           onClick={() => fileInputRef.current?.click()}
-          className={`flex min-h-48 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed p-4 text-center transition sm:min-h-55 sm:p-6 ${
+          className={`flex min-h-44 w-full flex-col cursor-pointer items-center justify-center rounded-xl border-2 border-dashed p-3 text-center transition sm:min-h-55 sm:p-6 ${
             isDragging
               ? "border-[#1F7A3F] bg-green-50"
               : "border-gray-300 bg-[#F8FAFC] hover:border-[#1F7A3F]"
@@ -158,22 +158,22 @@ function AdminDatasetUpload() {
             <Upload className="h-7 w-7 text-[#0B3C5D]" />
           </div>
 
-          <p className="text-sm font-semibold text-[#0B3C5D]">
+          <p className="text-xs font-semibold leading-relaxed text-[#0B3C5D] sm:text-sm">
             Drop your file here or click to browse
           </p>
 
-          <p className="mt-2 text-xs text-gray-500">
+          <p className="mt-2 text-[11px] leading-relaxed text-gray-500 sm:text-xs">
             CSV, XLSX or XLS · Maximum file size: 10 MB
           </p>
         </div>
 
         {selectedFile && (
-          <div className="mt-5 flex items-center justify-between gap-2 rounded-lg border border-gray-200 bg-gray-50 p-3 sm:gap-4 sm:p-4">
+          <div className="mt-5 flex min-w-0 items-center justify-between gap-2 rounded-lg border border-gray-200 bg-gray-50 p-3 sm:gap-4 sm:p-4">
             <div className="flex min-w-0 items-center gap-3">
               <FileSpreadsheet className="h-8 w-8 shrink-0 text-[#1F7A3F]" />
 
               <div className="min-w-0">
-                <p className="truncate text-sm font-semibold text-[#0B3C5D]">
+                <p className="break-all text-xs font-semibold text-[#0B3C5D] sm:truncate sm:text-sm">
                   {selectedFile.name}
                 </p>
 
@@ -195,13 +195,13 @@ function AdminDatasetUpload() {
         )}
 
         {error && (
-          <p className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-600">
+          <p className="mt-4 rounded-lg bg-red-50 p-3 text-xs leading-relaxed text-red-600 sm:text-sm">
             {error}
           </p>
         )}
 
         {message && (
-          <p className="mt-4 rounded-lg bg-green-50 p-3 text-sm text-green-700">
+          <p className="mt-4 rounded-lg bg-green-50 p-3 text-xs leading-relaxed text-green-600 sm:text-sm">
             {message}
           </p>
         )}
@@ -210,7 +210,7 @@ function AdminDatasetUpload() {
           <button
             type="button"
             onClick={() => window.history.back()}
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 text-[#1F7A3F] transition hover:bg-gray-50"
+            className="flex h-10 w-10 shrink-0 items-center justify-center self-start rounded-full border border-gray-200 text-[#1F7A3F] transition hover:bg-gray-50"
             aria-label="Go back"
           >
             <ArrowLeft size={16} />

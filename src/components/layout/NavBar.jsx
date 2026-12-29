@@ -1,7 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { NavLink, Link, useLocation} from "react-router-dom";
+import { NavLink, Link, useLocation, useNavigate } from "react-router-dom";
 
 
 import { useAuth } from "../../context/AuthContext.jsx";
@@ -18,9 +18,25 @@ const navLinks = [
   { label: "Sources and Methods", to: "/sources-and-methods" },
 ];
 
+function getPublicNotificationDestination(notification) {
+  switch (notification.kind) {
+    case "data_updates":
+    return "/";
+
+    case "new_poll":
+    case "poll_results":
+      return null; // Poll pages are not available yet.
+
+    default:
+      return null;
+  }
+}
+
 function Navbar() {
   const { isLoggedIn, logout, user } = useAuth();
   const location = useLocation();
+  const navigate = useNavigate();
+
   const shouldReduceMotion = useReducedMotion();        
 
   const [menuOpen, setMenuOpen] = useState(false);
@@ -64,6 +80,14 @@ function Navbar() {
         Array.isArray(data?.items) ? data.items : []
       );
 
+      console.table(
+  (data?.items || []).map(({ kind, link, title }) => ({
+    kind,
+    link,
+    title,
+  }))
+);
+
       setUnreadCount(
         Number(data?.unread_count) || 0
       );
@@ -102,6 +126,33 @@ function Navbar() {
       );
     }
   }
+
+  async function handleNotificationItemClick(notification) {
+  if (!notification.read) {
+    await markNotificationAsRead(notification.id);
+  }
+
+  const destination =
+    getPublicNotificationDestination(notification);
+
+    console.log("Clicked notification:", notification);
+console.log("Resolved destination:", destination);
+
+  if (destination) {
+  setNotificationsOpen(false);
+
+  const indicator = new URLSearchParams(
+    notification.link?.split("?")[1] || ""
+  ).get("indicator");
+
+  navigate(destination, {
+    state: {
+      notificationIndicator: indicator,
+      scrollToCompare: true,
+    },
+  });
+}
+}
 
   async function markAllNotificationsAsRead() {
     try {
@@ -285,11 +336,7 @@ function Navbar() {
                       notifications.map((notification) => (
                         <div
                           key={notification.id}
-                          onClick={() => {
-                            if (!notification.read) {
-                              markNotificationAsRead(notification.id);
-                            }
-                          }}
+                          onClick={() => handleNotificationItemClick(notification)}
                           className={`border-b border-gray-100 px-4 py-3 last:border-b-0 ${
                             notification.read ? "bg-white" : "bg-blue-50/60"
                           } ${

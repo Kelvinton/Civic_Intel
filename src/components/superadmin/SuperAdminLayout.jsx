@@ -20,7 +20,7 @@ function SuperAdminLayout() {
         <button
           type="button"
           onClick={() => setIsSidebarOpen(false)}
-          className="fixed inset-0 z-40 bg-black/40 lg:hidden"
+          className="fixed inset-0 z-40 cursor-default bg-black/50 backdrop-blur-[1px] lg:hidden"
           aria-label="Close navigation menu"
         />
       )}
@@ -33,7 +33,7 @@ function SuperAdminLayout() {
         />
 
         {/* Page content */}
-        <main className="p-6 lg:p-8">
+        <main className="min-w-0 p-4 sm:p-6 lg:p-8">
           <Outlet />
         </main>
       </div>

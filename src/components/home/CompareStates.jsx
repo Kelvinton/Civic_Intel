@@ -22,7 +22,7 @@ function unwrapList(payload, key) {
   return [];
 }
 
-function CompareStates() {
+function CompareStates({ notificationIndicator, scrollToCompare }) {
   const navigate = useNavigate();
   const location = useLocation();
   const { isLoggedIn, loading } = useAuth();
@@ -37,7 +37,7 @@ function CompareStates() {
   const previousComparison = location.state?.comparison;
 
   const [indicator, setIndicator] = useState(
-    previousComparison?.indicator || ""
+    notificationIndicator || previousComparison?.indicator || ""
   );
 
   const [primaryState, setPrimaryState] = useState(
@@ -98,6 +98,16 @@ function CompareStates() {
       isMounted = false;
     };
   }, []);
+
+  // Scroll to Compare States when opened from a data-update notification.
+  useEffect(() => {
+    if (!scrollToCompare) return;
+
+    document.getElementById("compare-states")?.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
+  }, [scrollToCompare]);
 
   // Display all indicators returned by the backend.
   const availableIndicators = indicators;

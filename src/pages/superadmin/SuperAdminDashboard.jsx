@@ -930,7 +930,7 @@ function SuperAdminDashboard() {
             No datasets have been submitted yet.
           </p>
         ) : (
-          <div className="mt-6 overflow-x-auto">
+          <div className="mt-6 max-w-full overflow-x-auto overscroll-x-contain">
             <table className="w-full min-w-200">
               <thead>
                 <tr className="border-b border-gray-100 text-xs uppercase tracking-wide text-gray-400">

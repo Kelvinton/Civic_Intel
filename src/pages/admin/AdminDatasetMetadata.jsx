@@ -68,7 +68,7 @@ function AdminDatasetMetadata() {
   return (
     <div>
       {/* Workflow steps */}
-      <div className="mb-6 overflow-x-auto rounded-xl border border-gray-100 bg-white p-4 sm:mb-8 sm:p-5 shadow-sm">
+      <div className="mb-6 w-full overflow-x-auto overscroll-x-contain rounded-xl border border-gray-100 bg-white p-3 shadow-sm sm:mb-8 sm:p-5">
         <div className="flex min-w-162.5 items-center justify-between">
           {["Upload", "Metadata", "Preview", "Verification", "Q/A", "Publish"].map(
             (step, index) => (
@@ -108,7 +108,7 @@ function AdminDatasetMetadata() {
         <h1 className="text-2xl font-bold text-[#0B3C5D] sm:text-3xl">
           Dataset Metadata
         </h1>
-        <p className="mt-2 text-sm text-gray-500">
+        <p className="mt-2 text-xs leading-relaxed text-gray-500 sm:text-sm">
           Provide the details needed to identify and document this dataset.
         </p>
       </div>
@@ -116,10 +116,10 @@ function AdminDatasetMetadata() {
       {/* Metadata form */}
       <form
         onSubmit={handleSubmit}
-        className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:p-6 lg:p-8"
+        className="min-w-0 rounded-2xl border border-gray-100 bg-white p-3 shadow-sm sm:p-6 lg:p-8"
       >
         {/* Selected file */}
-        <div className="mb-6 flex flex-wrap items-center gap-3 rounded-xl border border-green-100 bg-green-50 p-3 sm:mb-8 sm:flex-nowrap sm:p-4">
+        <div className="mb-6 flex min-w-0 flex-wrap items-center gap-3 rounded-xl border border-green-100 bg-green-50 p-3 sm:mb-8 sm:flex-nowrap sm:p-4">
           <FileSpreadsheet className="h-9 w-9 shrink-0 text-[#1F7A3F]" />
 
           <div className="min-w-0">
@@ -138,7 +138,7 @@ function AdminDatasetMetadata() {
           </span>
         </div>
 
-        <div className="grid grid-cols-1 gap-x-6 gap-y-5 sm:gap-y-6 lg:grid-cols-2 lg:gap-x-8">
+        <div className="grid min-w-0 grid-cols-1 gap-x-6 gap-y-5 sm:gap-y-6 lg:grid-cols-2 lg:gap-x-8">
           {/* Sector */}
           <div>
             <label className={labelClass}>
@@ -301,7 +301,7 @@ function AdminDatasetMetadata() {
 
           <button
             type="submit"
-            className="flex items-center gap-2 rounded-full bg-[#1F7A3F] px-8 py-3 text-sm font-semibold text-white transition hover:bg-[#176332]"
+            className="flex items-center justify-center gap-2 rounded-full bg-[#1F7A3F] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#176332] sm:px-8"
           >
             Continue
             <ArrowRight size={16} />

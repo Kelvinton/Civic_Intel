@@ -172,7 +172,7 @@ function AdminDatasetPublish() {
   return (
     <div>
         {/* Workflow steps */}
-        <div className="mb-6 overflow-x-auto rounded-xl border border-gray-100 bg-white p-4 shadow-sm sm:mb-8 sm:p-5">
+        <div className="mb-6 w-full overflow-x-auto overscroll-x-contain rounded-xl border border-gray-100 bg-white p-3 shadow-sm sm:mb-8 sm:p-5">
         <div className="flex min-w-162.5 items-center justify-between">
             {["Upload", "Metadata", "Preview", "Verification", "Q/A", "Publish"].map(
             (step, index) => (
@@ -220,15 +220,15 @@ function AdminDatasetPublish() {
             </p>
         </div>
         {submitError && (
-        <div className="mb-6 rounded-xl border border-red-200 bg-red-50 px-4 py-4 text-sm text-red-700">
+          <div className="mb-6 rounded-xl border border-red-200 bg-red-50 px-3 py-4 text-xs leading-relaxed text-red-700 sm:px-4 sm:text-sm">
             {submitError}
-        </div>
+          </div>
         )}
 
         
 
         {previewResult && (
-        <div className="mb-6 rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-800">
+        <div className="mb-6 min-w-0 rounded-xl border border-green-200 bg-green-50 p-3 text-xs leading-relaxed text-green-800 sm:p-4 sm:text-sm">
           <p className="font-semibold">Dataset submission successful</p>
 
           <p className="mt-1">
@@ -242,7 +242,7 @@ function AdminDatasetPublish() {
       )}
 
         {/* Indicator review summary */}
-        <div className="mb-6 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm sm:mb-8 sm:p-6">
+        <div className="mb-6 min-w-0 rounded-2xl border border-gray-200 bg-white p-3 shadow-sm sm:mb-8 sm:p-6">
           <h2 className="text-lg font-bold text-[#0B3C5D]">
             Indicator review
           </h2>
@@ -262,8 +262,8 @@ function AdminDatasetPublish() {
                   key={`${item.indicatorKey || item.indicator}-${index}`}
                   className="flex flex-col justify-between gap-2 rounded-xl border border-gray-100 bg-[#E7ECEF] p-4 sm:flex-row sm:items-center"
                 >
-                  <div>
-                    <p className="font-semibold text-gray-800">
+                  <div className="min-w-0">
+                    <p className="wrap-break-word font-semibold text-gray-800">
                       {item.indicator}
                     </p>
 
@@ -290,7 +290,7 @@ function AdminDatasetPublish() {
         </div>
 
         {/* Conflict check summary */}
-        <div className="mb-6 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm sm:mb-8 sm:p-6">
+        <div className="mb-6 min-w-0 rounded-2xl border border-gray-200 bg-white p-3 shadow-sm sm:mb-8 sm:p-6">
           <h2 className="text-lg font-bold text-[#0B3C5D]">
             Conflict check summary
           </h2>
@@ -313,9 +313,9 @@ function AdminDatasetPublish() {
                 {conflicts.map((item, index) => (
                   <div
                     key={`${item.state}-${item.indicatorKey}-${item.year}-${index}`}
-                    className="rounded-xl border border-gray-100 bg-[#E7ECEF] p-4"
+                    className="min-w-0 rounded-xl border border-gray-100 bg-[#E7ECEF] p-3 sm:p-4"
                   >
-                    <p className="font-semibold text-gray-800">
+                    <p className="wrap-break-word font-semibold text-gray-800">
                       {item.state} — {item.indicator}
                     </p>
 
@@ -346,13 +346,13 @@ function AdminDatasetPublish() {
         </div>
 
         {/* Dataset review table */}
-        <div className="overflow-hidden rounded-2xl border border-gray-300 bg-[#E7ECEF] p-4 sm:p-6">
+        <div className="min-w-0 overflow-hidden rounded-2xl border border-gray-300 bg-[#E7ECEF] p-3 sm:p-6">
         {previewRows.length === 0 ? (
             <p className="py-8 text-center text-sm text-gray-500">
             No dataset rows available for review.
             </p>
         ) : (
-            <div className="overflow-x-auto">
+            <div className="w-full overflow-x-auto overscroll-x-contain">
             <table className="w-full min-w-137.5 text-sm">
                 <thead>
                 <tr className="border-b border-gray-300 text-left text-gray-500">
@@ -414,7 +414,7 @@ function AdminDatasetPublish() {
               },
             })
             }
-            className="flex h-11 w-11 items-center justify-center rounded-full border border-[#1F7A3F] text-[#1F7A3F] transition hover:bg-green-50"
+            className="flex h-11 w-11 shrink-0 items-center justify-center self-start rounded-full border border-[#1F7A3F] text-[#1F7A3F] transition hover:bg-green-50"
             aria-label="Back to Q/A"
         >
             <ArrowLeft size={20} />

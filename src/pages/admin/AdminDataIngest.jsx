@@ -127,11 +127,11 @@ function AdminDataIngest() {
 
       <div className="rounded-2xl border border-gray-100 bg-white p-4 sm:p-6 shadow-sm">
         <div className="mb-6">
-          <h2 className="text-lg font-bold text-[#0B3C5D]">
+          <h2 className="text-base font-bold text-[#0B3C5D] sm:text-lg">
             Recent Ingestion Activity
           </h2>
 
-          <p className="mt-1 text-sm text-gray-500">
+          <p className="mt-1 text-xs leading-relaxed text-gray-500 sm:text-sm">
             Review submitted datasets, publishers and their current status.
           </p>
 
@@ -153,7 +153,7 @@ function AdminDataIngest() {
         )}
 
         {!loading && !error && (
-          <div className="overflow-x-auto">
+          <div className="w-full overflow-x-auto overscroll-x-contain">
             {datasets.length === 0 ? (
               <p className="text-sm text-gray-500">
                 No datasets available.
@@ -176,11 +176,11 @@ function AdminDataIngest() {
                       key={dataset.id}
                       className="border-b border-gray-100 last:border-0"
                     >
-                      <td className="max-w-55 truncate px-3 py-3 text-sm font-medium text-gray-800">
+                      <td className="max-w-55 truncate px-3 py-3 text-xs font-medium text-gray-800 sm:text-sm">
                         {dataset.title || "Untitled dataset"}
                       </td>
 
-                      <td className="px-3 py-3 text-sm text-gray-500">
+                      <td className="px-3 py-3 text-xs text-gray-500 sm:text-sm">
                         {dataset.publisher || dataset.submitted_by || "Unknown"}
                       </td>
 
@@ -190,7 +190,7 @@ function AdminDataIngest() {
                         </span>
                       </td>
 
-                      <td className="px-3 py-3 text-sm text-gray-500">
+                      <td className="whitespace-nowrap px-3 py-3 text-xs text-gray-500 sm:text-sm">
                         {dataset.created_at
                           ? new Date(dataset.created_at).toLocaleDateString()
                           : "Unknown"}

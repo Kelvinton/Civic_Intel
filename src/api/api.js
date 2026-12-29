@@ -484,3 +484,35 @@ export async function exportAuditLog({
 
   return response.blob();
 }
+
+// Admin notifications
+
+export async function getNotifications({
+  unread_only = false,
+  limit = 20,
+  offset = 0,
+} = {}) {
+  const params = new URLSearchParams();
+
+  params.set("unread_only", String(unread_only));
+  params.set("limit", String(limit));
+  params.set("offset", String(offset));
+
+  return apiRequest(`/notifications?${params.toString()}`);
+}
+
+export async function getUnreadNotificationCount() {
+  return apiRequest("/notifications/unread-count");
+}
+
+export async function markNotificationAsRead(notificationId) {
+  return apiRequest(`/notifications/${notificationId}/read`, {
+    method: "POST",
+  });
+}
+
+export async function markAllNotificationsAsRead() {
+  return apiRequest("/notifications/read-all", {
+    method: "POST",
+  });
+}

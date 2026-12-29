@@ -486,7 +486,7 @@ function SuperAdminQualityAssurance() {
   }, []);
 
   return (
-    <div className="space-y-6">
+    <div className="min-w-0 space-y-6">
       {/* Page heading */}
       <div>
         <h1 className="text-2xl font-bold text-[#0B3C5D]">
@@ -518,7 +518,7 @@ function SuperAdminQualityAssurance() {
 
 
       {/* Published Indicator Coverage */}
-      <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+      <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h2 className="text-lg font-semibold text-[#0B3C5D]">
@@ -543,7 +543,7 @@ function SuperAdminQualityAssurance() {
         </div>
 
         {/* Coverage summary cards */}
-        <div className="mt-6 grid gap-4 sm:grid-cols-3">
+        <div className="mt-6 grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:grid-cols-3 sm:gap-4">
           <div className="rounded-xl bg-gray-50 p-4">
             <p className="text-sm text-gray-500">
               Total Indicators
@@ -589,7 +589,7 @@ function SuperAdminQualityAssurance() {
             No published indicators found for this sector.
           </p>
         ) : (
-          <div className="mt-6 overflow-x-auto">
+          <div className="mt-6 max-w-full overflow-x-auto overscroll-x-contain">
             <table className="w-full min-w-212.5 text-left">
               <thead className="bg-gray-50">
                 <tr>
@@ -689,7 +689,7 @@ function SuperAdminQualityAssurance() {
 
 
       {/* Data Integrity Overview */}
-      <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+      <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6">
         <div>
           <h2 className="text-lg font-semibold text-[#0B3C5D]">
             Data Integrity Overview
@@ -701,7 +701,7 @@ function SuperAdminQualityAssurance() {
         </div>
 
         {/* Integrity summary cards */}
-        <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
+        <div className="mt-6 grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:gap-4 xl:grid-cols-5">
 
           <div className="rounded-xl bg-gray-50 p-4">
             <p className="text-sm text-gray-500">Records Scanned</p>
@@ -819,7 +819,7 @@ function SuperAdminQualityAssurance() {
               </p>
             </div>
 
-            <div className="mt-5 overflow-x-auto">
+            <div className="mt-5 max-w-full overflow-x-auto overscroll-x-contain">
               <table className="w-full min-w-237.5 text-left">
                 <thead className="bg-gray-50">
                   <tr>
@@ -900,7 +900,7 @@ function SuperAdminQualityAssurance() {
 
 
       {/* Conflict monitoring */}
-      <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+      <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h2 className="text-lg font-semibold text-[#0B3C5D]">
@@ -928,7 +928,7 @@ function SuperAdminQualityAssurance() {
 
 
         {/* Quality Snapshot */}
-        <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+        <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6 mt-3">
           <h2 className="text-lg font-semibold text-[#0B3C5D]">
             Quality Snapshot
           </h2>
@@ -976,7 +976,7 @@ function SuperAdminQualityAssurance() {
 
 
         {/* Conflict Filters */}
-        <div className="mt-6 rounded-xl border border-gray-100 bg-gray-50 p-5">
+        <div className="mt-6 rounded-xl border border-gray-100 bg-gray-50 p-4 sm:p-5">
           <h3 className="mb-4 text-sm font-semibold text-[#0B3C5D]">
             Filter Conflicts
           </h3>
@@ -1148,11 +1148,11 @@ function SuperAdminQualityAssurance() {
           <>
             
             {/* Conflict table */}
-            <div className="mb-4 flex justify-end">
-              <div className="flex items-center gap-3">
+            <div className="mb-4 flex justify-start sm:justify-end">
+              <div className="flex w-full items-center gap-3 sm:w-auto mt-3">
                 <label
                   htmlFor="conflictSort"
-                  className="text-sm font-medium text-gray-600"
+                  className="text-sm font-medium text-gray-600 "
                 >
                   Sort by:
                 </label>
@@ -1172,7 +1172,7 @@ function SuperAdminQualityAssurance() {
               </div>
             </div>
 
-            <div className="mt-5 overflow-x-auto">
+            <div className="mt-5 max-w-full overflow-x-auto overscroll-x-contain">
               <table className="w-full min-w-225 text-left">
                 <thead className="bg-gray-50">
                 <tr>
@@ -1308,7 +1308,7 @@ function SuperAdminQualityAssurance() {
 
         {selectedConflict && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-            <div className="max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-xl bg-white p-6 shadow-xl">
+          <div className="max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-xl bg-white p-4 shadow-xl sm:p-6">
 
             <div className="flex items-start justify-between gap-4">
                 <div>
@@ -1363,7 +1363,7 @@ function SuperAdminQualityAssurance() {
                 Contributing Sources
                 </h3>
 
-                <div className="overflow-x-auto">
+                <div className="max-w-full overflow-x-auto overscroll-x-contain">
                 <table className="w-full min-w-275 table-fixed text-left">
 
                     <colgroup>
@@ -1515,7 +1515,7 @@ function SuperAdminQualityAssurance() {
             </div>
 
             {/* Previous decision */}
-            <div className="mt-7 rounded-xl border border-gray-100 p-5">
+            <div className="mt-7 rounded-xl border border-gray-100 p-4 sm:p-5">
                 <h3 className="font-semibold text-[#0B3C5D]">
                 Previous Review Information
                 </h3>
@@ -1548,7 +1548,7 @@ function SuperAdminQualityAssurance() {
 
 
             {/* Conflict Actions */}
-            <div className="mt-7 rounded-xl border border-gray-100 p-5">
+            <div className="mt-7 rounded-xl border border-gray-100 p-4 sm:p-5">
               <h3 className="font-semibold text-[#0B3C5D]">
                 Conflict Actions
               </h3>
@@ -1636,7 +1636,7 @@ function SuperAdminQualityAssurance() {
                     className="mt-3 w-full rounded-lg border border-amber-200 bg-white px-3 py-2 text-sm text-gray-700 outline-none focus:border-amber-400"
                   />
 
-                  <div className="mt-3 flex justify-end gap-3">
+                  <div className="mt-3 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
                     <button
                       type="button"
                       onClick={() => {
@@ -1716,7 +1716,7 @@ function SuperAdminQualityAssurance() {
                     </div>
                   )}
 
-                  <div className="mt-4 flex justify-end gap-3">
+                  <div className="mt-4 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
                     <button
                       type="button"
                       onClick={() => {
@@ -1752,13 +1752,13 @@ function SuperAdminQualityAssurance() {
 
 
             <div className="mt-7 flex justify-end">
-                <button
+              <button
                 type="button"
                 onClick={() => setSelectedConflict(null)}
-                className="rounded-lg bg-[#0B3C5D] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#082F49]"
-                >
+                className="rounded-lg bg-[#0B3C5D] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#082F49] w-full sm:w-auto"
+              >
                 Close
-                </button>
+              </button>
             </div>
 
           </div>

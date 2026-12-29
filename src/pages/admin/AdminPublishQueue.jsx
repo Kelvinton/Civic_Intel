@@ -279,11 +279,11 @@ function AdminPublishQueue() {
     <section>
       {/* Page heading */}
       <div>
-        <h1 className="text-3xl font-bold text-[#0B3C5D]">
+        <h1 className="text-2xl font-bold text-[#0B3C5D] sm:text-3xl">
           Publish Queue
         </h1>
 
-        <p className="mt-2 text-sm text-gray-500">
+        <p className="mt-2 text-xs leading-relaxed text-gray-500 sm:text-sm">
           Approved datasets waiting for deliberate release.
           Publishing is explicit per-target and fully auditable —
           nothing goes live automatically.
@@ -312,7 +312,7 @@ function AdminPublishQueue() {
           </p>
           {publishMessage && (
               <div
-                  className={`rounded-lg border p-3 text-sm ${
+                  className={`rounded-lg border p-3 text-xs leading-relaxed sm:text-sm ${
                   publishMessage.toLowerCase().includes("successfully") ||
                   publishMessage.toLowerCase().includes("succeeded")
                       ? "border-green-200 bg-green-50 text-green-700"
@@ -324,12 +324,12 @@ function AdminPublishQueue() {
           )}
 
           {datasets.length === 0 ? (
-            <div className="rounded-xl border border-gray-200 bg-white p-10 text-center">
+            <div className="rounded-xl border border-gray-200 bg-white p-5 text-center sm:p-10">
               <h2 className="font-semibold text-[#0B3C5D]">
                 No datasets waiting for publication
               </h2>
 
-              <p className="mt-2 text-sm text-gray-500">
+              <p className="mt-2 text-xs leading-relaxed text-gray-500 sm:text-sm">
                 Approved datasets will appear here when they are
                 ready for publication.
               </p>
@@ -370,7 +370,7 @@ function AdminPublishQueue() {
               return (
               <article
                 key={dataset.id}
-                className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm"
+                className="min-w-0 rounded-xl border border-gray-200 bg-white p-3 shadow-sm sm:p-6"
               >
 
                 {/* Publication progress status */}
@@ -393,11 +393,11 @@ function AdminPublishQueue() {
                 {/* Dataset information */}
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                   <div>
-                    <h2 className="text-lg font-semibold text-[#0B3C5D]">
+                    <h2 className="wrap-break-word text-base font-semibold text-[#0B3C5D] sm:text-lg">
                       {dataset.title || dataset.dataset_name}
                     </h2>
 
-                    <p className="mt-1 text-sm text-gray-500">
+                    <p className="mt-1 wrap-break-word text-xs text-gray-500 sm:text-sm">
                       {dataset.publisher || "Publisher not available"}
                     </p>
 
@@ -412,7 +412,7 @@ function AdminPublishQueue() {
                 </div>
 
                 {/* Dataset metadata */}
-                <div className="mt-5 grid grid-cols-2 gap-4 border-t border-gray-100 pt-5 text-sm sm:grid-cols-3">
+                <div className="mt-5 grid grid-cols-1 gap-3 border-t border-gray-100 pt-5 text-sm min-[400px]:grid-cols-2 sm:grid-cols-3 sm:gap-4">
                   <div>
                     <p className="text-xs text-gray-400">
                       Vintage
@@ -489,7 +489,7 @@ function AdminPublishQueue() {
                                       };
                                   });
                               }}
-                              className={`rounded-full border px-3 py-1.5 text-xs font-medium transition ${
+                              className={`max-w-full rounded-full border px-2.5 py-1.5 text-[11px] font-medium transition sm:px-3 sm:text-xs ${
                                   isPublished
                                       ? "cursor-not-allowed border-green-200 bg-green-50 text-green-700"
                                       : isSelected
@@ -534,7 +534,7 @@ function AdminPublishQueue() {
                 
                 
                 {/* Publication actions */}
-                <div className="mt-5 flex flex-col gap-3 border-t border-gray-100 pt-5 sm:flex-row sm:items-center sm:justify-between">
+                <div className="mt-5 flex min-w-0 flex-col gap-4 border-t border-gray-100 pt-5 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                     {dataset.publishable ? (
                     <p className="text-sm font-medium text-green-700">
@@ -551,7 +551,7 @@ function AdminPublishQueue() {
                       : "Ready for publication"}
                     </p>
                     ) : (
-                    <p className="text-sm text-red-600">
+                    <p className="wrap-break-word text-xs leading-relaxed text-red-600 sm:text-sm">
                         {dataset.blocked_reason ||
                         "This dataset cannot currently be published."}
                     </p>
@@ -567,9 +567,9 @@ function AdminPublishQueue() {
                     [dataset.id]: e.target.value,
                     }))
                 }
-                className="rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700"
+                className="w-full min-w-0 rounded-lg border border-gray-300 px-3 py-2 text-xs text-gray-700 sm:w-auto sm:text-sm"
                 />
-                <div className="flex flex-wrap gap-3">
+                <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:gap-3">
                 <button
                     type="button"
                     onClick={() => handlePublish(dataset)}
@@ -578,7 +578,7 @@ function AdminPublishQueue() {
                     !selectedTargets[dataset.id]?.length ||
                     publishingId !== null
                     }
-                    className="rounded-lg bg-[#0B3C5D] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[#092F49] disabled:cursor-not-allowed disabled:opacity-50"
+                   className="w-full rounded-lg bg-[#0B3C5D] px-4 py-2.5 text-xs font-medium text-white transition hover:bg-[#092F49] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto sm:px-5 sm:text-sm"
                 >
                     {publishingId === dataset.id && actionType === "publish"
                     ? "Publishing..."
@@ -594,7 +594,7 @@ function AdminPublishQueue() {
                     !scheduleDates[dataset.id] ||
                     publishingId !== null
                 }
-                className="rounded-lg border border-[#0B3C5D] px-5 py-2.5 text-sm font-medium text-[#0B3C5D] transition hover:bg-[#0B3C5D] hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+                className="w-full rounded-lg border border-[#0B3C5D] px-4 py-2.5 text-xs font-medium text-[#0B3C5D] transition hover:bg-[#0B3C5D] hover:text-white disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto sm:px-5 sm:text-sm"
                 >
                 {publishingId === dataset.id && actionType === "schedule"
                 ? "Scheduling..."

@@ -125,7 +125,7 @@ const buttonClass = (active = false) =>
     editorProps: {
       attributes: {
         class:
-          "min-h-[220px] px-4 py-3 text-[15px] leading-7 text-gray-700 outline-none",
+          "min-h-[220px] min-w-0 max-w-full px-3 py-3 text-[15px] leading-7 text-gray-700 outline-none sm:px-4",
         "data-placeholder": placeholder,
       },
     },
@@ -233,8 +233,8 @@ const buttonClass = (active = false) =>
   };
 
   return (
-    <div className="overflow-visible rounded-lg border border-gray-300 bg-white">
-      <div className="sticky top-0 z-50 flex flex-wrap gap-2 border-b border-gray-200 bg-gray-50 p-3">
+    <div className="min-w-0 max-w-full overflow-hidden rounded-lg border border-gray-300 bg-white">
+      <div className="sticky top-0 z-50 flex max-w-full flex-wrap gap-2 border-b border-gray-200 bg-gray-50 p-2 sm:p-3">
         {/* Custom highlight colour */}
         <label className="flex items-center gap-2 rounded-md border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700">
           Highlight
@@ -580,19 +580,20 @@ const buttonClass = (active = false) =>
       <EditorContent
         editor={editor}
         className="
+          min-w-0 max-w-full overflow-x-auto
           [&_h1]:mb-4
           [&_h1]:mt-7
-          [&_h1]:text-3xl
+          [&_h1]:text-2xl sm:[&_h1]:text-3xl
           [&_h1]:font-bold
         [&_h1]:text-[#0B3C5D]
           [&_.tiptap_h2]:mb-3
           [&_.tiptap_h2]:mt-6
-          [&_.tiptap_h2]:text-2xl
+          [&_.tiptap_h2]:text-xl sm:[&_.tiptap_h2]:text-2xl
           [&_.tiptap_h2]:font-bold
           [&_.tiptap_h2]:text-[#0B3C5D]
           [&_.tiptap_h3]:mb-2
           [&_.tiptap_h3]:mt-5
-          [&_.tiptap_h3]:text-xl
+          [&_.tiptap_h3]:text-lg sm:[&_.tiptap_h3]:text-xl
           [&_.tiptap_h3]:font-semibold
           [&_.tiptap_h3]:text-[#0B3C5D]
           [&_.tiptap_p]:mb-4
@@ -613,15 +614,19 @@ const buttonClass = (active = false) =>
           [&_.tiptap_th]:border-gray-300
           [&_.selectedCell]:bg-blue-100
           [&_.selectedCell]:outline-1
-          [&_.tiptap_th]:px-4
-          [&_.tiptap_th]:py-3
+          [&_.tiptap_th]:px-2
+          [&_.tiptap_th]:py-2
+          sm:[&_.tiptap_th]:px-4
+          sm:[&_.tiptap_th]:py-3
           [&_.tiptap_th]:text-left
           [&_.tiptap_th]:font-semibold
 
           [&_.tiptap_td]:border
           [&_.tiptap_td]:border-gray-300
-          [&_.tiptap_td]:px-4
-          [&_.tiptap_td]:py-3
+          [&_.tiptap_td]:px-2
+          [&_.tiptap_td]:py-2
+          sm:[&_.tiptap_td]:px-4
+          sm:[&_.tiptap_td]:py-3
           [&_.tiptap_td]:text-gray-700
           [&_.tiptap_td]:align-top
 

@@ -318,7 +318,7 @@ function SuperAdminUsers() {
   return (
 
     
-    <div className="space-y-8">
+    <div className="min-w-0 space-y-8">
       {/* Page heading */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
@@ -344,7 +344,7 @@ function SuperAdminUsers() {
             ]);
           }}
           disabled={loading || usersRefreshing}
-          className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
         >
           <RefreshCw
             size={16}
@@ -379,9 +379,8 @@ function SuperAdminUsers() {
       {/* User summary cards */}
       <>
         
-
           {!analyticsLoading && !analyticsError && (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:gap-4 xl:grid-cols-3">
               <SummaryCard
                 title="Total Registered Users"
                 value={analyticsTotalUsers}
@@ -444,7 +443,7 @@ function SuperAdminUsers() {
 
             <div className="grid grid-cols-1 gap-6 2xl:grid-cols-2"> 
               {/* Monthly Registration Growth */}
-              <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+              <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
                 <div>
                     <h2 className="text-lg font-semibold text-[#0B3C5D]">
                     Monthly Registrations
@@ -454,7 +453,7 @@ function SuperAdminUsers() {
                     </p>
                 </div>
 
-                <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+                <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <label
                     htmlFor="analytics-date-range"
                     className="text-sm font-medium text-slate-600"
@@ -466,7 +465,7 @@ function SuperAdminUsers() {
                     id="analytics-date-range"
                     value={dateRange}
                     onChange={(e) => setDateRange(e.target.value)}
-                    className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none focus:border-[#1F7A3F]"
+                    className="rounded-lg border w-full sm:w-auto border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none focus:border-[#1F7A3F]"
                   >
                     <option value="30">Last 30 days</option>
                     <option value="3">Last 3 months</option>
@@ -529,7 +528,7 @@ function SuperAdminUsers() {
                 
 
                 {monthlyChartPoints.length > 0 ? (
-                    <div className="mt-8 overflow-x-auto">
+                    <div className="mt-8 max-w-full overflow-x-auto overscroll-x-contain">
                     <svg
                         viewBox={`0 0 ${chartWidth} ${chartHeight}`}
                         className="h-auto w-full min-w-125"
@@ -618,7 +617,7 @@ function SuperAdminUsers() {
 
               
               {/* Cumulative User Growth */}
-              <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+              <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
                   <div>
                     <h2 className="text-lg font-semibold text-[#0B3C5D]">
                       Cumulative User Growth
@@ -642,7 +641,7 @@ function SuperAdminUsers() {
                   </div>
 
                   {cumulativeChartPoints.length > 0 ? (
-                    <div className="mt-8 overflow-x-auto">
+                    <div className="mt-8 max-w-full overflow-x-auto overscroll-x-contain">
                       <svg
                         viewBox={`0 0 ${chartWidth} ${chartHeight}`}
                         className="h-auto w-full min-w-125"
@@ -752,7 +751,7 @@ function SuperAdminUsers() {
           {/* Registered Users */}
           {!loading && !error && (
             <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-                <div className="border-b border-slate-200 p-5 sm:p-6">
+                <div className="border-b border-slate-200 p-4 sm:p-6">
                   <h2 className="text-lg font-semibold text-[#0B3C5D]">
                     Registered Users
                   </h2>
@@ -784,7 +783,7 @@ function SuperAdminUsers() {
                           setCurrentPage(1);
                           setAccountFilter(e.target.value);
                       }}
-                      className="rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-700 outline-none focus:border-[#1F7A3F] lg:w-48"
+                      className="w-full rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-700 outline-none focus:border-[#1F7A3F] lg:w-48"
                     >
                       <option value="all">All Accounts</option>
                       <option value="active">Active Accounts</option>
@@ -798,7 +797,7 @@ function SuperAdminUsers() {
                           setSearch(searchInput);
                       }}
                       disabled={loading}
-                      className="rounded-lg bg-[#0B3C5D] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[#082f49] disabled:cursor-not-allowed disabled:opacity-60"
+                      className="w-full rounded-lg bg-[#0B3C5D] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[#082f49] disabled:cursor-not-allowed disabled:opacity-60 lg:w-auto"
                     >
                       Search
                     </button>
@@ -807,7 +806,7 @@ function SuperAdminUsers() {
 
                 </div>
 
-                <div className="overflow-x-auto">
+                <div className="max-w-full overflow-x-auto overscroll-x-contain">
                     <table className="w-full min-w-225 text-left">
                     <thead className="bg-slate-50">
                         <tr className="text-xs font-semibold uppercase tracking-wide text-slate-500">
@@ -945,7 +944,7 @@ function SuperAdminUsers() {
 
 function SummaryCard({ title, value, icon: Icon, description }) {
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-sm text-slate-500">{title}</p>

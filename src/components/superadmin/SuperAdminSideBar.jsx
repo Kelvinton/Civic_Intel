@@ -121,9 +121,9 @@ function SuperAdminSideBar({ isOpen, onClose }) {
 
   return (
     <aside
-      className={`fixed inset-y-0 left-0 z-50 flex w-62.5 flex-col overflow-hidden bg-[#0B3C5D] text-white transition-transform duration-300 ease-in-out ${
+      className={`fixed inset-y-0 left-0 z-50 flex w-64 max-w-[85vw] flex-col overflow-hidden bg-[#0B3C5D] text-white transition-transform duration-300 ease-in-out ${
         isOpen ? "translate-x-0" : "-translate-x-full"
-      } lg:translate-x-0`}
+      } lg:w-64.5 lg:translate-x-0`}
     >
 
       {/* Logo */}
@@ -203,8 +203,12 @@ function SuperAdminSideBar({ isOpen, onClose }) {
       <div className="shrink-0 border-t border-white/10 px-6 pb-6 pt-4">
         <p className="truncate text-base font-medium">{displayName}</p>
 
+        <p className="mt-1 truncate pl-2 text-xs text-white/60">
+          {user?.email || ""}
+        </p>
+
         <p className="mt-2 pl-2 text-sm text-white/70">
-          Super Admin
+          Super Administrator
         </p>
       </div>
     </aside>
