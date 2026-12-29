@@ -40,6 +40,7 @@ function CompareStates({ notificationIndicator, scrollToCompare }) {
     notificationIndicator || previousComparison?.indicator || ""
   );
 
+
   const [primaryState, setPrimaryState] = useState(
     previousComparison?.primaryState || ""
   );
@@ -111,7 +112,6 @@ function CompareStates({ notificationIndicator, scrollToCompare }) {
 
   // Display all indicators returned by the backend.
   const availableIndicators = indicators;
-
   const selectedIndicator = availableIndicators.find(
     (item) => item.key === indicator
   );
@@ -258,7 +258,7 @@ function CompareStates({ notificationIndicator, scrollToCompare }) {
             <select
               id="indicator"
               value={indicator}
-             
+
               onChange={(event) => {
               setIndicator(event.target.value);
               setSelectedYears([]);

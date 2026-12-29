@@ -18,26 +18,42 @@ const navLinks = [
   { label: "Sources and Methods", to: "/sources-and-methods" },
 ];
 
-function getPublicNotificationDestination(notification) {
-  switch (notification.kind) {
-    case "data_updates":
-    return "/";
 
-    case "new_poll":
-    case "poll_results":
-      return null; // Poll pages are not available yet.
+function getNotificationDestination(notification) {
+  const link = notification.link?.trim();
 
-    default:
-      return null;
+  // Only allow internal CivicIntel routes.
+  if (!link || !link.startsWith("/") || link.startsWith("//")) {
+    return null;
   }
+
+  if (notification.kind === "data_updates") {
+    const indicator = new URLSearchParams(
+      link.split("?")[1] || ""
+    ).get("indicator");
+
+    return {
+      to: "/",
+      state: {
+        notificationIndicator: indicator,
+        scrollToCompare: true,
+      },
+    };
+  }
+
+  // Poll and other notifications use the exact backend destination.
+  return {
+    to: link,
+  };
 }
+
 
 function Navbar() {
   const { isLoggedIn, logout, user } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
 
-  const shouldReduceMotion = useReducedMotion();        
+  const shouldReduceMotion = useReducedMotion();
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
@@ -72,21 +88,15 @@ function Navbar() {
     try {
       const data = await apiRequest(
         "/notifications?limit=20&offset=0"
-    );
+      );
 
-    setNotificationError("");
+      setNotificationError("");
 
       setNotifications(
         Array.isArray(data?.items) ? data.items : []
       );
 
-      console.table(
-  (data?.items || []).map(({ kind, link, title }) => ({
-    kind,
-    link,
-    title,
-  }))
-);
+
 
       setUnreadCount(
         Number(data?.unread_count) || 0
@@ -128,31 +138,22 @@ function Navbar() {
   }
 
   async function handleNotificationItemClick(notification) {
-  if (!notification.read) {
-    await markNotificationAsRead(notification.id);
+    const destination = getNotificationDestination(notification);
+
+    if (!destination) {
+      return;
+    }
+
+    if (!notification.read) {
+      await markNotificationAsRead(notification.id);
+    }
+
+    setNotificationsOpen(false);
+
+    navigate(destination.to, {
+      state: destination.state,
+    });
   }
-
-  const destination =
-    getPublicNotificationDestination(notification);
-
-    console.log("Clicked notification:", notification);
-console.log("Resolved destination:", destination);
-
-  if (destination) {
-  setNotificationsOpen(false);
-
-  const indicator = new URLSearchParams(
-    notification.link?.split("?")[1] || ""
-  ).get("indicator");
-
-  navigate(destination, {
-    state: {
-      notificationIndicator: indicator,
-      scrollToCompare: true,
-    },
-  });
-}
-}
 
   async function markAllNotificationsAsRead() {
     try {
@@ -218,7 +219,7 @@ console.log("Resolved destination:", destination);
           aria-label="Main navigation"
           className="hidden flex-1 items-center justify-center lg:flex"
         >
-          
+
           <ul className="flex items-center gap-5 xl:gap-8">
             {navLinks.map((link) => (
               <li key={link.to}>
@@ -560,7 +561,7 @@ console.log("Resolved destination:", destination);
             "
           >
             <nav aria-label="Mobile navigation">
-              
+
               <ul className="flex flex-col items-center gap-2">
                 {navLinks.map((link) => (
                   <li key={link.to} className="w-full">
