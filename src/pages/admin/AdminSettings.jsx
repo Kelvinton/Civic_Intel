@@ -143,8 +143,8 @@ function AdminSettings() {
     };
 
   return (
-    <div className="min-h-screen bg-[#E7ECEF] px-5 py-8 sm:px-8 lg:px-12">
-      <div className="mx-auto max-w-6xl">
+    <div className="min-h-screen min-w-0 overflow-x-hidden bg-[#E7ECEF] px-4 py-6 sm:px-8 sm:py-8 lg:px-12">
+      <div className="mx-auto min-w-0 max-w-6xl">
 
         {/* Page heading */}
         <div className="mb-6">
@@ -158,8 +158,8 @@ function AdminSettings() {
         </div>
 
         {/* Profile section */}
-        <section className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
-          <h2 className="text-lg font-bold text-gray-900">
+        <section className="min-w-0 rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6">
+          <h2 className="text-lg font-bold text-gray-900 sm:text-xl">
             Profile
           </h2>
 
@@ -168,7 +168,7 @@ function AdminSettings() {
           </p>
 
           {/* Admin information */}
-          <div className="mt-6 flex items-center gap-3">
+          <div className="mt-6 flex min-w-0 items-center gap-3">
             <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#0B3C5D] text-sm font-semibold text-white">
               {(user?.full_name || "Administrator")
                 .trim()
@@ -228,13 +228,13 @@ function AdminSettings() {
             <button
             type="submit"
             disabled={profileLoading}
-            className="w-full rounded-full bg-[#1F7A3F] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#176331] disabled:cursor-not-allowed disabled:opacity-60 sm:w-52"
+            className="w-full rounded-full bg-[#1F7A3F] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#176331] disabled:cursor-not-allowed disabled:opacity-60 sm:w-52"
             >
             {profileLoading ? "Saving..." : "Save Changes"}
             </button>
 
             {profileMessage && (
-            <p className="text-sm font-medium text-[#0B3C5D]" role="status">
+            <p className="wrap-break-word text-sm font-medium text-[#0B3C5D]" role="status">
                 {profileMessage}
             </p>
             )}
@@ -242,9 +242,9 @@ function AdminSettings() {
         </section>
 
         {/* Security section */}
-        <section className="mt-6 rounded-xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
-        <h2 className="text-lg font-bold text-gray-900">
-            Security
+        <section className="mt-6 min-w-0 rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6">
+        <h2 className="text-lg font-bold text-gray-900 sm:text-xl">
+          Security
         </h2>
 
         <p className="mt-1 text-sm text-gray-500">
@@ -309,13 +309,13 @@ function AdminSettings() {
             <button
             type="submit"
             disabled={passwordLoading}
-            className="w-full rounded-full bg-[#0B3C5D] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#082F49] disabled:cursor-not-allowed disabled:opacity-60 sm:w-52"
+            className="w-full rounded-full bg-[#0B3C5D] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#082F49] disabled:cursor-not-allowed disabled:opacity-60 sm:w-52"
             >
             {passwordLoading ? "Updating..." : "Update Password"}
             </button>
 
             {passwordMessage && (
-            <p className="text-sm font-medium text-[#0B3C5D]" role="status">
+            <p className="wrap-break-word text-sm font-medium text-[#0B3C5D]" role="status">
                 {passwordMessage}
             </p>
             )}
@@ -323,101 +323,101 @@ function AdminSettings() {
         </section>
 
 
-{/* Notifications section */}
-<section className="mt-6 rounded-xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
-  <h2 className="text-lg font-bold text-gray-900">
-    Notifications
-  </h2>
+        {/* Notifications section */}
+        <section className="mt-6 min-w-0 rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6">
+          <h2 className="text-lg font-bold text-gray-900 sm:text-xl">
+            Notifications
+          </h2>
 
-  <p className="mt-1 text-sm text-gray-500">
-    Choose what you're notified about.
-  </p>
+          <p className="mt-1 text-sm text-gray-500">
+            Choose what you're notified about.
+          </p>
 
-  <div className="mt-6 space-y-7">
+          <div className="mt-6 space-y-7">
 
-    {/* QA Conflicts */}
-    <div className="flex items-center justify-between gap-4">
-      <div>
-        <h3 className="text-sm font-semibold text-gray-600">
-          New QA Conflicts
-        </h3>
-        <p className="mt-1 text-sm text-gray-500">
-          Email when a dataset conflict is detected
-        </p>
-      </div>
+            {/* QA Conflicts */}
+            <div className="flex min-w-0 items-center justify-between gap-3 sm:gap-4">
+              <div className="min-w-0 flex-1">
+                <h3 className="text-sm font-semibold text-gray-600">
+                  New QA Conflicts
+                </h3>
+                <p className="mt-1 wrap-break-word text-sm leading-5 text-gray-500">
+                  Email when a dataset conflict is detected
+                </p>
+              </div>
 
-      <label className="relative inline-flex shrink-0 cursor-pointer items-center">
-        <input
-        type="checkbox"
-        disabled={notificationsLoading}
-        checked={notifications.qa_conflicts}
-        onChange={(e) =>
-        handleNotificationUpdate("qa_conflicts", e.target.checked)
-        }
-        className="peer sr-only"
-        aria-label="Notify about new QA conflicts"
-        />
-        <span className="h-7 w-12 rounded-full bg-gray-300 transition-colors peer-checked:bg-[#1F7A3F]" />
-        <span className="absolute left-1 h-5 w-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5" />
-      </label>
-    </div>
+              <label className="relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center">
+                <input
+                type="checkbox"
+                disabled={notificationsLoading}
+                checked={notifications.qa_conflicts}
+                onChange={(e) =>
+                handleNotificationUpdate("qa_conflicts", e.target.checked)
+                }
+                className="peer sr-only"
+                aria-label="Notify about new QA conflicts"
+                />
+                <span className="h-7 w-12 rounded-full bg-gray-300 transition-colors peer-checked:bg-[#1F7A3F]" />
+                <span className="absolute left-1 h-5 w-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5" />
+              </label>
+            </div>
 
-    {/* Datasets awaiting review */}
-    <div className="flex items-center justify-between gap-4">
-      <div>
-        <h3 className="text-sm font-semibold text-gray-600">
-          Datasets awaiting review
-        </h3>
-        <p className="mt-1 text-sm text-gray-500">
-          Daily digest of pending ingests
-        </p>
-      </div>
+            {/* Datasets awaiting review */}
+            <div className="flex min-w-0 items-center justify-between gap-3 sm:gap-4">
+              <div className="min-w-0 flex-1">
+                <h3 className="text-sm font-semibold text-gray-600">
+                  Datasets awaiting review
+                </h3>
+                <p className="mt-1 wrap-break-word text-sm leading-5 text-gray-500">
+                  Daily digest of pending ingests
+                </p>
+              </div>
 
-      <label className="relative inline-flex shrink-0 cursor-pointer items-center">
-        <input
-        type="checkbox"
-        disabled={notificationsLoading}
-        checked={notifications.pending_review}
-        onChange={(e) =>
-        handleNotificationUpdate("pending_review", e.target.checked)
-        }
-        className="peer sr-only"
-        aria-label="Notify about datasets awaiting review"
-        />
-        <span className="h-7 w-12 rounded-full bg-gray-300 transition-colors peer-checked:bg-[#1F7A3F]" />
-        <span className="absolute left-1 h-5 w-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5" />
-      </label>
-    </div>
+              <label className="relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center">
+                <input
+                type="checkbox"
+                disabled={notificationsLoading}
+                checked={notifications.pending_review}
+                onChange={(e) =>
+                handleNotificationUpdate("pending_review", e.target.checked)
+                }
+                className="peer sr-only"
+                aria-label="Notify about datasets awaiting review"
+                />
+                <span className="h-7 w-12 rounded-full bg-gray-300 transition-colors peer-checked:bg-[#1F7A3F]" />
+                <span className="absolute left-1 h-5 w-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5" />
+              </label>
+            </div>
 
-    {/* Poll closing reminders */}
-    <div className="flex items-center justify-between gap-4">
-      <div>
-        <h3 className="text-sm font-semibold text-gray-600">
-          Poll closing reminders
-        </h3>
-        <p className="mt-1 text-sm text-gray-500">
-          Notify 24 hours before a poll closes
-        </p>
-      </div>
+            {/* Poll closing reminders */}
+            <div className="flex min-w-0 items-center justify-between gap-3 sm:gap-4">
+              <div className="min-w-0 flex-1">
+                <h3 className="text-sm font-semibold text-gray-600">
+                  Poll closing reminders
+                </h3>
+                <p className="mt-1 wrap-break-word text-sm leading-5 text-gray-500">
+                  Notify 24 hours before a poll closes
+                </p>
+              </div>
 
-      <label className="relative inline-flex shrink-0 cursor-pointer items-center">
-        <input
-        type="checkbox"
-        disabled={notificationsLoading}
-        checked={notifications.poll_closing}
-        onChange={(e) =>
-        handleNotificationUpdate("poll_closing", e.target.checked)
-        }
-        className="peer sr-only"
-        aria-label="Notify about poll closing reminders"
-        />
-        <span className="h-7 w-12 rounded-full bg-gray-300 transition-colors peer-checked:bg-[#1F7A3F]" />
-        <span className="absolute left-1 h-5 w-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5" />
-      </label>
-    </div>
+              <label className="relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center">
+                <input
+                type="checkbox"
+                disabled={notificationsLoading}
+                checked={notifications.poll_closing}
+                onChange={(e) =>
+                handleNotificationUpdate("poll_closing", e.target.checked)
+                }
+                className="peer sr-only"
+                aria-label="Notify about poll closing reminders"
+                />
+                <span className="h-7 w-12 rounded-full bg-gray-300 transition-colors peer-checked:bg-[#1F7A3F]" />
+                <span className="absolute left-1 h-5 w-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5" />
+              </label>
+            </div>
 
-  </div>
-</section>
+          </div>
+        </section>
 
 
 

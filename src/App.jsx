@@ -26,6 +26,7 @@ const CompareResults = lazy(() => import("./pages/CompareResults.jsx"));
 const SourcesAndMethods = lazy(() => import("./pages/SourceAndMethods.jsx"));
 const Media = lazy(() => import("./pages/Media.jsx"));
 const MediaDetails = lazy(() => import("./pages/MediaDetails.jsx"));
+const PollPage = lazy(() => import("./pages/PollPage.jsx"));
 const Account = lazy(() => import("./pages/Account.jsx"));
 const FAQ = lazy(() => import("./pages/FAQ.jsx"));
 const VoterEducation = lazy(() => import("./pages/VoterEducation.jsx"));
@@ -259,6 +260,7 @@ function AppContent() {
           <Route path="/sources-and-methods" element={<SourcesAndMethods />} />
           <Route path="/governance" element={<Governance />} />
           <Route path="/media" element={<Media />} />
+          <Route path="/polls/:pollId" element={<PollPage />} />
           <Route path="/faq" element={<FAQ />} />
           <Route path="/voter-education" element={<VoterEducation />} />
           <Route path="/media/:mediaId" element={<MediaDetails />} />

@@ -122,15 +122,15 @@ function AdminPolls() {
         
         {!showCreateForm && (
         <>
-            <div className="flex items-center justify-between gap-4">
-            <h1 className="text-3xl font-bold text-[#0B3C5D]">
-                Polls management
-            </h1>
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <h1 className="text-2xl font-bold text-[#0B3C5D] sm:text-3xl">
+                    Polls management
+                </h1>
 
             <button
                 type="button"
                 onClick={() => setShowCreateForm(true)}
-                className="flex items-center gap-2 rounded-full bg-[#1F7A3F] px-5 py-3 text-sm font-medium text-white transition hover:bg-[#176333]"
+                className="flex w-fit items-center justify-center gap-2 rounded-full bg-[#1F7A3F] px-5 py-3 text-sm font-medium text-white transition hover:bg-[#176333]"
             >
                 <Plus size={16} />
                 Add New Poll
@@ -155,10 +155,10 @@ function AdminPolls() {
                 </p>
             </div>
             ) : (
-            <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-                <div className="flex items-start justify-between gap-4">
+            <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div>
-                    <h2 className="max-w-2xl text-lg font-bold text-gray-900">
+                    <h2 className="max-w-2xl wrap-break-word text-base font-bold text-gray-900 sm:text-lg">
                     {poll.question}
                     </h2>
 
@@ -204,11 +204,11 @@ function AdminPolls() {
                 ))}
                 </div>
 
-                <div className="mt-7 flex flex-wrap gap-4">
+                <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-4">
                 <button
                 type="button"
                 onClick={handleViewOtherResponses}
-                className="rounded-full border border-[#1F7A3F] px-5 py-3 text-sm font-semibold text-[#1F7A3F] transition hover:bg-[#E8F3EC]"
+                className="w-full rounded-full border border-[#1F7A3F] px-5 py-3 text-sm font-semibold text-[#1F7A3F] transition hover:bg-[#E8F3EC] sm:w-auto"
                 >
                 View other responses
                 </button>
@@ -216,7 +216,7 @@ function AdminPolls() {
                 <button
                     type="button"
                     onClick={handleClosePoll}
-                    className="rounded-full border border-[#1F7A3F] px-5 py-3 text-sm font-semibold text-[#1F7A3F] transition hover:bg-[#E8F3EC]"
+                    className="w-full rounded-full border border-[#1F7A3F] px-5 py-3 text-sm font-semibold text-[#1F7A3F] transition hover:bg-[#E8F3EC] sm:w-auto"
                 >
                     Close poll now
                 </button>
@@ -225,8 +225,8 @@ function AdminPolls() {
             )}
 
             {showOtherResponses && (
-                  <div className="mt-6 rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-                    <div className="flex items-center justify-between gap-4">
+                  <div className="mt-6 rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6">
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                       <h3 className="text-lg font-bold text-[#0B3C5D]">
                         Other Responses
                       </h3>
@@ -297,7 +297,7 @@ function AdminPolls() {
         )}
 
         {!showCreateForm && (
-          <section className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+          <section className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6">
             <div className="mb-6">
               <h2 className="text-xl font-bold text-[#0B3C5D]">
                 Poll History
@@ -324,11 +324,11 @@ function AdminPolls() {
                 {pollHistory.map((historyPoll) => (
                   <div
                     key={historyPoll.id}
-                    className="rounded-lg border border-gray-200 p-4"
+                    className="min-w-0 rounded-lg border border-gray-200 p-3 sm:p-4"
                   >
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                       <div>
-                        <h3 className="font-semibold text-gray-900">
+                        <h3 className="wrap-break-word text-sm font-semibold text-gray-900 sm:text-base">
                           {historyPoll.question}
                         </h3>
 
@@ -380,8 +380,8 @@ function AdminPolls() {
         )}
 
         {selectedHistoryPoll && (
-            <section className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-                <div className="flex items-center justify-between gap-4">
+            <section className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <h2 className="text-xl font-bold text-[#0B3C5D]">
                     Poll Results
                 </h2>
@@ -420,8 +420,8 @@ function AdminPolls() {
                         {selectedPoll?.question || "Poll results"}
                     </h3>
 
-                    <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
-                        <div className="rounded-lg bg-gray-50 p-4">
+                    <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
+                        <div className="min-w-0 rounded-lg bg-gray-50 p-3 sm:p-4">
                             <p className="text-sm text-gray-500">
                                 Total Votes
                             </p>
@@ -430,7 +430,7 @@ function AdminPolls() {
                             </p>
                         </div>
 
-                        <div className="rounded-lg bg-gray-50 p-4">
+                        <div className="min-w-0 rounded-lg bg-gray-50 p-3 sm:p-4">
                             <p className="text-sm text-gray-500">
                                 Guest Votes
                             </p>
@@ -439,7 +439,7 @@ function AdminPolls() {
                             </p>
                         </div>
 
-                        <div className="rounded-lg bg-gray-50 p-4">
+                        <div className="min-w-0 rounded-lg bg-gray-50 p-3 sm:p-4">
                             <p className="text-sm text-gray-500">
                                 Poll Status
                             </p>
@@ -452,12 +452,12 @@ function AdminPolls() {
                     <div className="mt-6 space-y-5">
                         {historyResults.options?.map((option) => (
                             <div key={option.id}>
-                                <div className="flex items-start justify-between gap-4">
+                                <div className="flex items-start justify-between gap-3">
                                     <p className="text-sm font-medium text-gray-700">
                                         {option.text}
                                     </p>
 
-                                    <p className="shrink-0 text-sm font-bold text-gray-900">
+                                    <p className="shrink-0 whitespace-nowrap text-sm font-bold text-gray-900">
                                         {option.percent ?? 0}%
                                     </p>
                                 </div>

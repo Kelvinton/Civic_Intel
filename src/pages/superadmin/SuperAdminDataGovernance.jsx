@@ -336,11 +336,11 @@ function SuperAdminDataGovernance() {
     };
 
     return (
-        <div className="min-h-screen bg-[#F4F7FA] p-6">
+        <div className="min-h-screen min-w-0 bg-[#F4F7FA] p-4 sm:p-6">
             <div className="mx-auto max-w-7xl">
 
                 {/* Page Header */}
-                <div className="mb-8">
+                <div className="mb-6 sm:mb-8">
                 <h1 className="text-2xl font-bold text-[#0B3C5D]">
                     Data Governance
                 </h1>
@@ -381,42 +381,42 @@ function SuperAdminDataGovernance() {
                                     </p>
                                 </div>
 
-                                <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                                <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:gap-5 lg:grid-cols-4">
 
-                                    <div className="rounded-xl border border-gray-100 bg-white p-6 shadow-sm">
-                                    <p className="text-sm text-gray-500">
-                                        Published Indicators
-                                    </p>
-                                    <p className="mt-2 text-3xl font-bold text-[#0B3C5D]">
-                                        {items.length}
-                                    </p>
+                                    <div className="rounded-xl border border-gray-100 bg-white p-4 shadow-sm sm:p-6">
+                                        <p className="text-sm text-gray-500">
+                                            Published Indicators
+                                        </p>
+                                        <p className="mt-2 text-3xl font-bold text-[#0B3C5D]">
+                                            {items.length}
+                                        </p>
                                     </div>
 
-                                    <div className="rounded-xl border border-gray-100 bg-white p-6 shadow-sm">
-                                    <p className="text-sm text-gray-500">
-                                        Health Indicators
-                                    </p>
-                                    <p className="mt-2 text-3xl font-bold text-green-700">
-                                        {healthCount}
-                                    </p>
+                                    <div className="rounded-xl border border-gray-100 bg-white p-4 shadow-sm sm:p-6">
+                                        <p className="text-sm text-gray-500">
+                                            Health Indicators
+                                        </p>
+                                        <p className="mt-2 text-3xl font-bold text-green-700">
+                                            {healthCount}
+                                        </p>
                                     </div>
 
-                                    <div className="rounded-xl border border-gray-100 bg-white p-6 shadow-sm">
-                                    <p className="text-sm text-gray-500">
-                                        Education Indicators
-                                    </p>
-                                    <p className="mt-2 text-3xl font-bold text-[#0B3C5D]">
-                                        {educationCount}
-                                    </p>
+                                    <div className="rounded-xl border border-gray-100 bg-white p-4 shadow-sm sm:p-6">
+                                        <p className="text-sm text-gray-500">
+                                            Education Indicators
+                                        </p>
+                                        <p className="mt-2 text-3xl font-bold text-[#0B3C5D]">
+                                            {educationCount}
+                                        </p>
                                     </div>
 
-                                    <div className="rounded-xl border border-gray-100 bg-white p-6 shadow-sm">
-                                    <p className="text-sm text-gray-500">
-                                        Governance Indicators
-                                    </p>
-                                    <p className="mt-2 text-3xl font-bold text-amber-600">
-                                        {governanceCount}
-                                    </p>
+                                    <div className="rounded-xl border border-gray-100 bg-white p-4 shadow-sm sm:p-6">
+                                        <p className="text-sm text-gray-500">
+                                            Governance Indicators
+                                        </p>
+                                        <p className="mt-2 text-3xl font-bold text-amber-600">
+                                            {governanceCount}
+                                        </p>
                                     </div>
 
                                 </div>
@@ -456,7 +456,7 @@ function SuperAdminDataGovernance() {
                                 No published indicator summaries found.
                             </p>
                         ) : (
-                            <div className="overflow-x-auto">
+                            <div className="max-w-full overflow-x-auto overscroll-x-contain">
                                 <table className="w-full text-left text-sm">
                                     <thead className="border-b bg-gray-50 text-gray-500">
                                         <tr>
@@ -599,7 +599,7 @@ function SuperAdminDataGovernance() {
                                     </button>
                                 </div>
                                 ) : (
-                                    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                                    <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:gap-5 lg:grid-cols-3">
                                         <div className="rounded-xl border border-slate-100 bg-slate-50 p-5">
                                             <p className="text-sm text-slate-500">
                                                  Registered Indicators
@@ -681,7 +681,7 @@ function SuperAdminDataGovernance() {
                                             No indicators match your search or selected sector.
                                         </p>
                                     ) : (
-                                        <div className="overflow-x-auto">
+                                        <div className="max-w-full overflow-x-auto overscroll-x-contain">
                                             <table className="min-w-200 w-full text-left text-sm">
                                             <thead>
                                                 <tr className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
@@ -817,7 +817,7 @@ function SuperAdminDataGovernance() {
                             </p>
                         </div>
 
-                        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                        <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:gap-5 lg:grid-cols-4">
                             {[
                                 {
                                     label: "Missing Publisher",
@@ -886,7 +886,7 @@ function SuperAdminDataGovernance() {
                             </p>
                         ) : (
                             <>
-                                <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                                <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:gap-5 lg:grid-cols-3">
                                     <div className="rounded-xl bg-slate-50 p-5">
                                         <p className="text-sm text-slate-500">
                                             Fully Covered Indicators
@@ -973,7 +973,7 @@ function SuperAdminDataGovernance() {
                                             All indicators with available coverage data have complete state coverage.
                                         </p>
                                     ) : (
-                                        <div className="overflow-x-auto">
+                                        <div className="max-w-full overflow-x-auto overscroll-x-contain">
                                             <table className="min-w-200 w-full text-left text-sm">
                                                 <thead>
                                                     <tr className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
@@ -1133,7 +1133,7 @@ function SuperAdminDataGovernance() {
                                     </p>
                                 </div>
 
-                                <div className="overflow-x-auto rounded-xl border border-slate-200">
+                               <div className="max-w-full overflow-x-auto overscroll-x-contain">
                                     <table className="w-full min-w-300 table-fixed text-left">
                                         <colgroup>
                                             <col className="w-[22%]" />

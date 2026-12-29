@@ -119,7 +119,7 @@ function AdminDatasetQA() {
     return (
     <div>
         {/* Workflow steps */}
-        <div className="mb-6 overflow-x-auto rounded-xl border border-gray-100 bg-white p-4 shadow-sm sm:mb-8 sm:p-5">
+        <div className="mb-6 w-full overflow-x-auto overscroll-x-contain rounded-xl border border-gray-100 bg-white p-3 shadow-sm sm:mb-8 sm:p-5">
         <div className="flex min-w-162.5 items-center justify-between">
             {["Upload", "Metadata", "Preview", "Verification", "Q/A", "Publish"].map(
             (step, index) => (
@@ -168,8 +168,8 @@ function AdminDatasetQA() {
         </div>
 
         {/* Conflict check result */}
-        <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:p-6">
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
+        <div className="min-w-0 rounded-2xl border border-gray-100 bg-white p-3 shadow-sm sm:p-6">
+            <div className="mb-5 flex flex-col items-stretch justify-between gap-4 sm:flex-row sm:items-center">
                 <div>
                 <h2 className="text-lg font-semibold text-[#0B3C5D]">
                     Dataset Conflict Check
@@ -190,7 +190,7 @@ function AdminDatasetQA() {
             </div>
 
             {checking && (
-                <div className="rounded-xl bg-[#E7ECEF] px-4 py-5 text-sm text-gray-600">
+                <div className="rounded-xl bg-[#E7ECEF] px-3 py-4 text-xs leading-relaxed text-gray-600 sm:px-4 sm:py-5 sm:text-sm">
                 Checking uploaded records against published data. Please wait...
                 </div>
             )}
@@ -212,7 +212,7 @@ function AdminDatasetQA() {
                     for the same state, indicator and year.
                 </p>
 
-                <div className="mt-4 overflow-x-auto">
+                <div className="mt-4 w-full overflow-x-auto overscroll-x-contain">
                 <table className="w-full min-w-212.5 text-left text-sm">
                     <thead>
                     <tr className="border-b border-amber-200 text-amber-800">
@@ -234,7 +234,7 @@ function AdminDatasetQA() {
                         <td className="px-3 py-3">{row.state}</td>
 
                         <td className="px-3 py-3">
-                            <div className="font-medium text-gray-800">
+                            <div className="max-w-48 wrap-break-word font-medium text-gray-800">
                                 {row.indicator}
                             </div>
                             <span className="mt-1 block text-xs text-gray-500">
@@ -275,32 +275,32 @@ function AdminDatasetQA() {
             )}
 
             {!checking && !checkError && checkCompleted && (
-  <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-    <div className="rounded-xl bg-[#E7ECEF] p-4">
-      <p className="text-xs text-gray-500">Uploaded rows checked</p>
-      <p className="mt-1 text-2xl font-bold text-[#0B3C5D]">
-        {checkedRows}
-      </p>
-    </div>
+                <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                    <div className="rounded-xl bg-[#E7ECEF] p-3 sm:p-4">
+                    <p className="text-xs text-gray-500">Uploaded rows checked</p>
+                    <p className="mt-1 text-2xl font-bold text-[#0B3C5D]">
+                        {checkedRows}
+                    </p>
+                    </div>
 
-    <div className="rounded-xl bg-amber-50 p-4">
-      <p className="text-xs text-amber-700">Matching published records</p>
-      <p className="mt-1 text-2xl font-bold text-amber-800">
-        {conflicts.length}
-      </p>
-    </div>
+                    <div className="rounded-xl bg-amber-50 p-3 sm:p-4">
+                    <p className="text-xs text-amber-700">Matching published records</p>
+                    <p className="mt-1 text-2xl font-bold text-amber-800">
+                        {conflicts.length}
+                    </p>
+                    </div>
 
-    <div className="rounded-xl bg-green-50 p-4">
-      <p className="text-xs text-green-700">No existing matches</p>
-      <p className="mt-1 text-2xl font-bold text-green-800">
-        {Math.max(checkedRows - conflicts.length, 0)}
-      </p>
-    </div>
-  </div>
-)}
+                    <div className="rounded-xl bg-green-50 p-3 sm:p-4">
+                    <p className="text-xs text-green-700">No existing matches</p>
+                    <p className="mt-1 text-2xl font-bold text-green-800">
+                        {Math.max(checkedRows - conflicts.length, 0)}
+                    </p>
+                    </div>
+                </div>
+            )}
 
             {!checking && !checkError && conflicts.length === 0 && (
-                <div className="rounded-xl border border-gray-200 bg-[#E7ECEF] px-4 py-5 text-sm text-gray-600">
+                <div className="rounded-xl border border-gray-200 bg-[#E7ECEF] px-3 py-4 text-xs leading-relaxed text-gray-600 sm:px-4 sm:py-5 sm:text-sm">
                 {checkCompleted
                     ? "Conflict check completed. No matching published records were found."
                     : 'No conflicts have been checked yet. Click "Run Conflict Check" to begin.'}
@@ -327,7 +327,7 @@ function AdminDatasetQA() {
                 },
             })
             }
-            className="flex h-11 w-11 items-center justify-center rounded-full border border-[#1F7A3F] text-[#1F7A3F] transition hover:bg-green-50"
+            className="flex h-11 w-11 shrink-0 items-center justify-center self-start rounded-full border border-[#1F7A3F] text-[#1F7A3F] transition hover:bg-green-50"
             aria-label="Back to verification"
         >
             <ArrowLeft size={20} />

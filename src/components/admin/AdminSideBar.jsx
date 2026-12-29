@@ -10,7 +10,6 @@ import {
   List,
   Settings,
   LogOut,
-  ChevronDown,
   X,
 } from "lucide-react";
 
@@ -143,13 +142,18 @@ function AdminSideBar({ isOpen, onClose }) {
         </nav>
 
         {/* Admin profile */}
-        <div className="shrink-0 px-8 pb-8 pt-4">
-          <p className="text-lg font-medium">{displayName}</p>
+        <div className="shrink-0 border-t border-white/10 px-8 pb-8 pt-5">
+          <p className="truncate text-base font-semibold">
+            {displayName}
+          </p>
 
-          <div className="mt-3 flex items-center gap-2 pl-2 text-sm text-white/80">
-            <span>Admin</span>
-            <ChevronDown size={15} />
-          </div>
+          <p className="mt-1 truncate text-xs text-white/60">
+            {user?.email || "No email available"}
+          </p>
+
+          <p className="mt-2 text-xs font-medium text-white/80">
+            Administrator
+          </p>
         </div>
       </aside>
     </>

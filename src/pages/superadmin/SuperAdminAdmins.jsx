@@ -576,7 +576,7 @@ function SuperAdminAdmins() {
                                 no longer be usable.
                             </p>
 
-                            <div className="mt-6 flex justify-end gap-3">
+                            <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
                                 <button
                                     type="button"
                                     onClick={() => setInviteToRevoke(null)}
@@ -605,7 +605,7 @@ function SuperAdminAdmins() {
                 {/* Administrator table */}
                 {activeTab !== "team" && (
                     <div className="mt-6 overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm">
-                        <div className="overflow-x-auto">
+                        <div className="max-w-full overflow-x-auto overscroll-x-contain">
                             <table className="w-full min-w-187.5 text-left">
                             <thead className="bg-gray-50">
                                 <tr>
@@ -780,7 +780,7 @@ function SuperAdminAdmins() {
                                     Loading team members...
                                 </p>
                             ) : (
-                                <div className="overflow-x-auto">
+                                <div className="max-w-full overflow-x-auto overscroll-x-contain">
                                     <table className="w-full min-w-187.5 text-left">
                                         <thead className="bg-gray-50">
                                             <tr>
@@ -871,7 +871,7 @@ function SuperAdminAdmins() {
                         {/* Pending Invitations */}
                         <div className="overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm">
                             <div className="border-b border-gray-100 p-6">
-                                <div className="flex items-center justify-between">
+                                <div className="flex flex-col items-start justify-between gap-3 min-[420px]:flex-row min-[420px]:items-center">
                                     <div>
                                         <h2 className="text-lg font-semibold text-[#0B3C5D]">
                                             Pending Invitations
@@ -887,7 +887,7 @@ function SuperAdminAdmins() {
                                 </div>
                             </div>
 
-                            <div className="overflow-x-auto">
+                            <div className="max-w-full overflow-x-auto overscroll-x-contain">
                                 <table className="w-full min-w-162.5 text-left">
                                     <thead className="bg-gray-50">
                                         <tr>
@@ -1109,7 +1109,7 @@ function SuperAdminAdmins() {
             </p>
             ) : null}
 
-            <div className="mt-6 flex justify-end gap-3">
+            <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
                 <button
                 type="button"
                 onClick={() => setConfirmation(null)}

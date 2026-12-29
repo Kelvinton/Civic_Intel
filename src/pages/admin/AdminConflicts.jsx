@@ -193,11 +193,11 @@ function AdminConflicts() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="min-w-0 space-y-6">
       {/* Page Header */}
-      <div className="flex flex-wrap items-start justify-between gap-4">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-[#0B3C5D]">
+          <h1 className="text-xl font-bold text-[#0B3C5D] sm:text-2xl">
             Dataset Conflict Review
           </h1>
 
@@ -211,7 +211,7 @@ function AdminConflicts() {
         <button
           onClick={loadConflicts}
           disabled={loading || actionLoading}
-          className="rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-[#0B3C5D] transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+          className="rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-[#0B3C5D] transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 w-full sm:w-auto"
         >
           {loading ? "Refreshing..." : "Refresh"}
         </button>
@@ -259,7 +259,7 @@ function AdminConflicts() {
 
       {/* Empty State */}
       {!loading && !error && datasets.length === 0 && (
-        <div className="rounded-2xl border border-gray-200 bg-white p-10 text-center shadow-sm">
+        <div className="rounded-2xl border border-gray-200 bg-white p-5 text-center shadow-sm sm:p-10">
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#E7ECEF]">
             <span className="text-2xl">✓</span>
           </div>
@@ -302,12 +302,12 @@ function AdminConflicts() {
             return (
               <div
                 key={datasetId}
-                className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6"
+                className="min-w-0 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6"
               >
                 {/* Dataset Header */}
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <h2 className="text-lg font-semibold leading-6 text-[#0B3C5D]">
+                    <h2 className="wrap-break-word text-base font-semibold leading-6 text-[#0B3C5D] sm:text-lg">
                       {dataset.title ||
                         dataset.dataset_name ||
                         dataset.name ||
@@ -320,7 +320,7 @@ function AdminConflicts() {
                   </div>
 
                   <span
-                    className={`rounded-full px-3 py-1 text-xs font-medium ${getStatusStyle(status)}`}
+                    className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium ${getStatusStyle(status)}`}
                   >
                     {getStatusLabel(status)}
                   </span>
@@ -328,20 +328,20 @@ function AdminConflicts() {
 
                 {/* Dataset Metadata */}
                 <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                  <div className="rounded-lg bg-gray-50 p-3">
+                  <div className="min-w-0 rounded-lg bg-gray-50 p-3">
                     <p className="text-xs text-gray-500">
                       Publisher
                     </p>
-                    <p className="mt-1 text-sm font-medium text-gray-800">
+                    <p className="mt-1 wrap-break-word text-sm font-medium text-gray-800">
                       {dataset.publisher || "Not specified"}
                     </p>
                   </div>
 
-                  <div className="rounded-lg bg-gray-50 p-3">
+                  <div className="min-w-0 rounded-lg bg-gray-50 p-3">
                     <p className="text-xs text-gray-500">
                       Uploaded by
                     </p>
-                    <p className="mt-1 text-sm font-medium text-gray-800">
+                    <p className="mt-1 wrap-break-word text-sm font-medium text-gray-800">
                       {dataset.uploader ||
                         dataset.uploaded_by ||
                         dataset.created_by ||
@@ -349,11 +349,11 @@ function AdminConflicts() {
                     </p>
                   </div>
 
-                  <div className="rounded-lg bg-gray-50 p-3">
+                  <div className="min-w-0 rounded-lg bg-gray-50 p-3">
                     <p className="text-xs text-gray-500">
                       Submitted
                     </p>
-                    <p className="mt-1 text-sm font-medium text-gray-800">
+                    <p className="mt-1 wrap-break-word text-sm font-medium text-gray-800">
                       {dataset.created_at ||
                         dataset.uploaded_at ||
                         dataset.submitted_at ||
@@ -363,7 +363,7 @@ function AdminConflicts() {
                 </div>
 
                 {/* Conflict Summary */}
-                <div className="mt-5 flex flex-wrap gap-3">
+                <div className="mt-5 grid grid-cols-2 gap-3">
                   <div className="rounded-lg border border-red-100 bg-red-50 px-4 py-3">
                     <p className="text-xs text-red-600">
                       Conflicts
@@ -419,7 +419,7 @@ function AdminConflicts() {
                             )}
                           </div>
 
-                          <p className="mt-3 text-sm leading-6 text-gray-700">
+                          <p className="mt-3 wrap-break-word text-sm leading-6 text-gray-700">
                             {conflict.message ||
                               "Conflict details unavailable."}
                           </p>
@@ -456,7 +456,7 @@ function AdminConflicts() {
                             )}
                           </div>
 
-                          <p className="mt-3 text-sm leading-6 text-gray-700">
+                          <p className="mt-3 wrap-break-word text-sm leading-6 text-gray-700">
                             {notice.message ||
                               "Notice details unavailable."}
                           </p>
@@ -480,12 +480,12 @@ function AdminConflicts() {
 
                 {/* Review Actions */}
                 {isPending && !detail.error && (
-                  <div className="mt-6 flex flex-wrap gap-3 border-t border-gray-100 pt-5">
+                  <div className="mt-6 flex flex-col gap-3 border-t border-gray-100 pt-5 sm:flex-row sm:flex-wrap">
 
                     <button
                       disabled={actionLoading || editLoading}
                       onClick={() => handleEditDataset(dataset)}
-                      className="rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+                      className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
                     >
                       Edit Details
                     </button>
@@ -495,7 +495,7 @@ function AdminConflicts() {
                       onClick={() =>
                         handleApproveDataset(dataset)
                       }
-                      className="rounded-lg bg-[#1F7A3F] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-50"
+                      className="w-full rounded-lg bg-[#1F7A3F] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
                     >
                       {actionLoading
                         ? "Processing..."
@@ -507,7 +507,7 @@ function AdminConflicts() {
                       onClick={() =>
                         handleRejectDataset(dataset)
                       }
-                      className="rounded-lg border border-red-200 bg-white px-4 py-2.5 text-sm font-medium text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                      className="w-full rounded-lg border border-red-200 bg-white px-4 py-2.5 text-sm font-medium text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
                     >
                       Reject Dataset
                     </button>
@@ -535,8 +535,8 @@ function AdminConflicts() {
 
       {/* Dataset Metadata Editor */}
       {editingDataset && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-2xl rounded-2xl bg-white p-6 shadow-xl">
+        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/50 p-3 sm:items-center sm:p-4">
+          <div className="my-auto max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-4 shadow-xl sm:p-6">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <h2 className="text-xl font-semibold text-[#0B3C5D]">
@@ -601,12 +601,12 @@ function AdminConflicts() {
               ))}
             </div>
 
-            <div className="mt-6 flex flex-wrap justify-end gap-3 border-t border-gray-100 pt-5">
+            <div className="mt-6 flex flex-col gap-3 border-t border-gray-100 pt-5 sm:flex-row sm:justify-end">
               <button
                 type="button"
                 onClick={() => setEditingDataset(null)}
                 disabled={editLoading}
-                className="rounded-lg border border-gray-200 px-4 py-2.5 text-sm font-medium text-gray-600 transition hover:bg-gray-50 disabled:opacity-50"
+                className="w-full rounded-lg border border-gray-200 px-4 py-2.5 text-sm font-medium text-gray-600 transition hover:bg-gray-50 disabled:opacity-50 sm:w-auto"
               >
                 Cancel
               </button>
@@ -615,7 +615,7 @@ function AdminConflicts() {
                 type="button"
                 onClick={handleSaveDataset}
                 disabled={editLoading}
-                className="rounded-lg bg-[#0B3C5D] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#092f49] disabled:cursor-not-allowed disabled:opacity-50"
+                className="w-full rounded-lg bg-[#0B3C5D] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#092f49] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
               >
                 {editLoading ? "Saving..." : "Save Corrections"}
               </button>
@@ -626,8 +626,8 @@ function AdminConflicts() {
 
       {/* Dataset Rejection Modal */}
       {rejectingDataset && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/50 p-3 sm:items-center sm:p-4">
+          <div className="my-auto max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-2xl bg-white p-4 shadow-xl sm:p-6">
             <h2 className="text-xl font-semibold text-[#0B3C5D]">
               Reject Dataset
             </h2>
@@ -666,7 +666,7 @@ function AdminConflicts() {
               </p>
             )}
 
-            <div className="mt-6 flex justify-end gap-3 border-t border-gray-100 pt-5">
+            <div className="mt-6 flex flex-col gap-3 border-t border-gray-100 pt-5 sm:flex-row sm:justify-end">
               <button
                 type="button"
                 onClick={() => {
@@ -675,7 +675,7 @@ function AdminConflicts() {
                   setActionError("");
                 }}
                 disabled={actionLoading}
-                className="rounded-lg border border-gray-200 px-4 py-2.5 text-sm font-medium text-gray-600 transition hover:bg-gray-50 disabled:opacity-50"
+                className="w-full rounded-lg border border-gray-200 px-4 py-2.5 text-sm font-medium text-gray-600 transition hover:bg-gray-50 disabled:opacity-50 sm:w-auto"
               >
                 Cancel
               </button>
@@ -721,7 +721,7 @@ function AdminConflicts() {
                   }
                 }}
                 disabled={actionLoading}
-                className="rounded-lg bg-red-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+                className="w-full rounded-lg bg-red-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
               >
                 {actionLoading ? "Rejecting..." : "Confirm Rejection"}
               </button>

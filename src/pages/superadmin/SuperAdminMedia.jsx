@@ -193,7 +193,7 @@ function SuperAdminMedia() {
         <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
 
             {/* Category Analytics */}
-            <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+            <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6">
                 <h2 className="text-lg font-semibold text-[#0B3C5D]">
                     Publications by Category
                 </h2>
@@ -235,7 +235,7 @@ function SuperAdminMedia() {
             </div>
 
             {/* Featured Content Analytics */}
-            <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+            <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6">
                 <h2 className="text-lg font-semibold text-[#0B3C5D]">
                     Featured Publications
                 </h2>
@@ -309,7 +309,7 @@ function SuperAdminMedia() {
         </div>
 
         {/* Recent Publication Activity */}
-        <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+        <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div>
               <p className="text-sm font-medium text-gray-500">
@@ -324,7 +324,7 @@ function SuperAdminMedia() {
                 Showing publications within the selected date range.
               </p>
             </div>
-            <div className="mb-4 flex justify-end">
+            <div className="flex w-full justify-start sm:mb-4 sm:w-auto sm:justify-end">
               <select
                 value={activityRange}
                 onChange={(e) => setActivityRange(e.target.value)}
@@ -345,7 +345,7 @@ function SuperAdminMedia() {
 
 
         {/* Recently Published */}
-        <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+        <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6">
             <h2 className="text-lg font-semibold text-[#0B3C5D]">
                 Recently Published
             </h2>
@@ -361,7 +361,7 @@ function SuperAdminMedia() {
                         className="flex flex-col justify-between gap-2 py-4 sm:flex-row sm:items-center"
                     >
                         <div>
-                            <h3 className="text-sm font-semibold text-[#0B3C5D]">
+                            <h3 className="wrap-break-word text-sm font-semibold text-[#0B3C5D]">
                                 {item.title}
                             </h3>
 
@@ -434,7 +434,7 @@ function SuperAdminMedia() {
                 <button
                     onClick={() => setRefreshKey((prev) => prev + 1)}
                     disabled={loading}
-                    className="rounded-lg bg-[#0B3C5D] px-5 py-3 text-sm font-medium text-white transition hover:bg-[#092f49] disabled:cursor-not-allowed disabled:opacity-50"
+                    className="w-full rounded-lg bg-[#0B3C5D] px-5 py-3 text-sm font-medium text-white transition hover:bg-[#092f49] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
                 >
                     {loading ? "Refreshing..." : "Refresh"}
                 </button>
@@ -452,7 +452,7 @@ function SuperAdminMedia() {
             </p>
           </div>
 
-          <div className="overflow-x-auto">
+          <div className="max-w-full overflow-x-auto overscroll-x-contain">
             <table className="w-full text-left">
               <thead className="bg-gray-50 text-xs uppercase text-gray-500">
                 <tr>
@@ -531,7 +531,7 @@ function SuperAdminMedia() {
 
         {selectedPublication && (
             <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-                <div className="w-full max-w-lg rounded-xl bg-white p-6 shadow-xl">
+                <div className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-xl bg-white p-4 shadow-xl sm:p-6">
                     <div className="flex items-start justify-between gap-4">
                         <h2 className="text-xl font-bold text-[#0B3C5D]">
                             Publication Details

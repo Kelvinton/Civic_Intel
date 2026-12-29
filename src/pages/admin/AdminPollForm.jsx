@@ -79,12 +79,12 @@ function AdminPollForm({ onBack }) {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-[#0B3C5D]">
+          <h1 className="text-2xl font-bold text-[#0B3C5D] sm:text-3xl">
             Poll management
           </h1>
-          <p className="mt-2 text-sm text-gray-500">
+          <p className="mt-2 text-xs leading-relaxed text-gray-500 sm:text-sm">
             Manage the opinion poll shown on the homepage. Only one poll is
             live at a time.
           </p>
@@ -93,7 +93,7 @@ function AdminPollForm({ onBack }) {
         <button
           type="button"
           onClick={onBack}
-          className="flex items-center gap-2 rounded-full bg-[#1F7A3F] px-5 py-3 text-sm font-medium text-white transition hover:bg-[#176333]"
+          className="flex w-fit items-center gap-2 rounded-full bg-[#1F7A3F] px-4 py-2.5 text-xs font-medium text-white transition hover:bg-[#176333] sm:px-5 sm:py-3 sm:text-sm"
         >
           <ArrowLeft size={16} />
           Back
@@ -102,7 +102,7 @@ function AdminPollForm({ onBack }) {
 
       <form
         onSubmit={handleSubmit}
-        className="space-y-5 rounded-xl border border-gray-200 bg-white p-6 shadow-sm"
+        className="min-w-0 space-y-5 rounded-xl border border-gray-200 bg-white p-3 shadow-sm sm:p-6"
       >
         <div>
           <label className="mb-3 block text-sm font-semibold text-gray-600">
@@ -114,7 +114,7 @@ function AdminPollForm({ onBack }) {
             onChange={(event) => setQuestion(event.target.value)}
             placeholder="Enter your poll question"
             required
-            className="w-full rounded-2xl border border-gray-300 bg-[#E8EDF0] px-5 py-4 text-sm text-gray-700 outline-none transition focus:border-[#1F7A3F]"
+            className="w-full min-w-0 rounded-2xl border border-gray-300 bg-[#E8EDF0] px-3 py-3 text-xs text-gray-700 outline-none transition focus:border-[#1F7A3F] sm:px-5 sm:py-4 sm:text-sm"
           />
         </div>
 
@@ -127,7 +127,7 @@ function AdminPollForm({ onBack }) {
             value={supportingText}
             onChange={(event) => setSupportingText(event.target.value)}
             placeholder="Add supporting information for your poll"
-            className="w-full rounded-2xl border border-gray-300 bg-[#E8EDF0] px-5 py-4 text-sm text-gray-700 outline-none transition focus:border-[#1F7A3F]"
+            className="w-full min-w-0 rounded-2xl border border-gray-300 bg-[#E8EDF0] px-3 py-3 text-xs text-gray-700 outline-none transition focus:border-[#1F7A3F] sm:px-5 sm:py-4 sm:text-sm"
           />
         </div>
 
@@ -138,7 +138,7 @@ function AdminPollForm({ onBack }) {
 
           <div className="space-y-3">
             {options.map((option, index) => (
-              <div key={index} className="flex items-center gap-3">
+              <div key={index} className="flex min-w-0 items-center gap-2 sm:gap-3">
                 <input
                   type="text"
                   value={option}
@@ -147,7 +147,7 @@ function AdminPollForm({ onBack }) {
                   }
                   placeholder={`Poll option ${index + 1}`}
                   required
-                  className="w-full rounded-2xl border border-gray-300 bg-[#E8EDF0] px-5 py-4 text-sm text-gray-700 outline-none transition focus:border-[#1F7A3F]"
+                  className="w-full min-w-0 rounded-2xl border border-gray-300 bg-[#E8EDF0] px-3 py-3 text-xs text-gray-700 outline-none transition focus:border-[#1F7A3F] sm:px-5 sm:py-4 sm:text-sm"
                 />
 
                 {options.length > 2 && (
@@ -155,7 +155,7 @@ function AdminPollForm({ onBack }) {
                     type="button"
                     onClick={() => removeOption(index)}
                     aria-label={`Remove option ${index + 1}`}
-                    className="text-red-500 transition hover:text-red-700"
+                    className="shrink-0 text-red-500 transition hover:text-red-700"
                   >
                     <Trash2 size={18} />
                   </button>
@@ -182,7 +182,7 @@ function AdminPollForm({ onBack }) {
             type="datetime-local"
             value={closingDate}
             onChange={(event) => setClosingDate(event.target.value)}
-            className="w-full rounded-2xl border border-gray-300 bg-[#E8EDF0] px-5 py-4 text-sm text-gray-700 outline-none transition focus:border-[#1F7A3F]"
+            className="w-full min-w-0 rounded-2xl border border-gray-300 bg-[#E8EDF0] px-3 py-3 text-xs text-gray-700 outline-none transition focus:border-[#1F7A3F] sm:px-5 sm:py-4 sm:text-sm"
             />
         </div>
 
@@ -191,39 +191,39 @@ function AdminPollForm({ onBack }) {
                 Voting settings
             </h3>
 
-            <label className="flex items-center gap-3 text-sm text-gray-700">
+            <label className="flex items-start gap-3 text-xs leading-relaxed text-gray-700 sm:text-sm">
                 <input
                 type="checkbox"
                 checked={allowGuestVotes}
                 onChange={(event) => setAllowGuestVotes(event.target.checked)}
-                className="h-4 w-4 accent-[#1F7A3F]"
+                className="mt-0.5 h-4 w-4 shrink-0 accent-[#1F7A3F]"
                 />
                 Allow guest voting
             </label>
 
-            <label className="flex items-center gap-3 text-sm text-gray-700">
+            <label className="flex items-start gap-3 text-xs leading-relaxed text-gray-700 sm:text-sm">
                 <input
                 type="checkbox"
                 checked={requiresState}
                 onChange={(event) => setRequiresState(event.target.checked)}
-                className="h-4 w-4 accent-[#1F7A3F]"
+                className="mt-0.5 h-4 w-4 shrink-0 accent-[#1F7A3F]"
                 />
                 Require voters to select their state
             </label>
 
-            <label className="flex items-center gap-3 text-sm text-gray-700">
+            <label className="flex items-start gap-3 text-xs leading-relaxed text-gray-700 sm:text-sm">
                 <input
                 type="checkbox"
                 checked={allowOther}
                 onChange={(event) => setAllowOther(event.target.checked)}
-                className="h-4 w-4 accent-[#1F7A3F]"
+                className="mt-0.5 h-4 w-4 shrink-0 accent-[#1F7A3F]"
                 />
                 Allow voters to submit an Other response
             </label>
         </div>
 
         {publishError && (
-        <p className="text-sm text-red-600">
+        <p className="wrap-break-word text-xs leading-relaxed text-red-600 sm:text-sm">
             {publishError}
         </p>
         )}

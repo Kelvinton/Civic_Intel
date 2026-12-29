@@ -53,7 +53,7 @@ function SuperAdminSecurity() {
   ).length;
 
   return (
-    <div className="min-h-screen bg-[#F4F7FA] p-6">
+    <div className="min-h-screen min-w-0 bg-[#F4F7FA] p-4 sm:p-6">
       <div className="mx-auto max-w-7xl">
         <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
@@ -84,8 +84,8 @@ function SuperAdminSecurity() {
             {error}
           </p>
         ) : (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-xl border border-gray-100 bg-white p-6 shadow-sm">
+          <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:gap-5 lg:grid-cols-4">
+            <div className="rounded-xl border border-gray-100 bg-white p-4 shadow-sm sm:p-6">
               <p className="text-sm text-gray-500">
                 Total Administrators
               </p>
@@ -94,7 +94,7 @@ function SuperAdminSecurity() {
               </p>
             </div>
 
-            <div className="rounded-xl border border-gray-100 bg-white p-6 shadow-sm">
+            <div className="rounded-xl border border-gray-100 bg-white p-4 shadow-sm sm:p-6">
               <p className="text-sm text-gray-500">
                 Active Accounts
               </p>
@@ -103,7 +103,7 @@ function SuperAdminSecurity() {
               </p>
             </div>
 
-            <div className="rounded-xl border border-gray-100 bg-white p-6 shadow-sm">
+            <div className="rounded-xl border border-gray-100 bg-white p-4 shadow-sm sm:p-6">
               <p className="text-sm text-gray-500">
                 Inactive Accounts
               </p>
@@ -112,7 +112,7 @@ function SuperAdminSecurity() {
               </p>
             </div>
 
-            <div className="rounded-xl border border-gray-100 bg-white p-6 shadow-sm">
+            <div className="rounded-xl border border-gray-100 bg-white p-4 shadow-sm sm:p-6">
               <p className="text-sm text-gray-500">
                 Super Administrators
               </p>
@@ -125,7 +125,7 @@ function SuperAdminSecurity() {
 
         {/* Access Control */}
         {!loading && !error && (
-          <section className="mt-8 rounded-xl border border-gray-100 bg-white p-6 shadow-sm">
+          <section className="mt-8 rounded-xl border border-gray-100 bg-white p-4 shadow-sm sm:p-6">
             <div className="mb-6">
               <h2 className="text-lg font-semibold text-[#0B3C5D]">
                 Access Control
@@ -145,7 +145,7 @@ function SuperAdminSecurity() {
                   No administrator accounts found.
                 </p>
               ) : (
-                <div className="overflow-x-auto">
+                <div className="max-w-full overflow-x-auto overscroll-x-contain">
                   <table className="w-full text-left text-sm">
                     <thead className="border-b bg-gray-50 text-gray-500">
                       <tr>
@@ -184,14 +184,14 @@ function SuperAdminSecurity() {
                           </td>
 
                           <td className="px-4 py-3 text-gray-600">
-  {admin.created_at
-    ? new Date(admin.created_at).toLocaleDateString("en-GB", {
-        day: "2-digit",
-        month: "short",
-        year: "numeric",
-      })
-    : "—"}
-</td>
+                            {admin.created_at
+                              ? new Date(admin.created_at).toLocaleDateString("en-GB", {
+                                  day: "2-digit",
+                                  month: "short",
+                                  year: "numeric",
+                                })
+                              : "—"}
+                          </td>
                         </tr>
                       ))}
                     </tbody>
@@ -210,7 +210,7 @@ function SuperAdminSecurity() {
                   No super administrator accounts found.
                 </p>
               ) : (
-                <div className="overflow-x-auto">
+                <div className="max-w-full overflow-x-auto overscroll-x-contain">
                   <table className="w-full text-left text-sm">
                     <thead className="border-b bg-gray-50 text-gray-500">
                       <tr>
@@ -249,14 +249,14 @@ function SuperAdminSecurity() {
                           </td>
 
                           <td className="px-4 py-3 text-gray-600">
-  {admin.created_at
-    ? new Date(admin.created_at).toLocaleDateString("en-GB", {
-        day: "2-digit",
-        month: "short",
-        year: "numeric",
-      })
-    : "—"}
-</td>
+                            {admin.created_at
+                              ? new Date(admin.created_at).toLocaleDateString("en-GB", {
+                                  day: "2-digit",
+                                  month: "short",
+                                  year: "numeric",
+                                })
+                              : "—"}
+                          </td>
                         </tr>
                       ))}
                     </tbody>

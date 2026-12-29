@@ -51,7 +51,7 @@ function AdminDatasetVerification() {
     return (
         <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6">
             {/* Stepper */}
-            <div className="mb-6 overflow-x-auto rounded-xl border border-gray-100 bg-white p-4 shadow-sm sm:mb-8 sm:p-5">
+            <div className="mb-6 w-full overflow-x-auto overscroll-x-contain rounded-xl border border-gray-100 bg-white p-3 shadow-sm sm:mb-8 sm:p-5">
                 <div className="flex min-w-162.5 items-center justify-between">
                     {["Upload", "Metadata", "Preview", "Verification", "Q/A", "Publish"].map(
                     (step, index) => (
@@ -89,7 +89,7 @@ function AdminDatasetVerification() {
 
 
             {/* Verification card */}
-            <div className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6 lg:p-8">
+            <div className="min-w-0 rounded-2xl border border-gray-200 bg-white p-3 shadow-sm sm:p-6 lg:p-8">
             <div className="mb-6">
                 <h1 className="text-2xl font-bold text-[#0B3C5D]">
                 Data Verification
@@ -104,12 +104,12 @@ function AdminDatasetVerification() {
             
             <div className="space-y-6">
             {/* Indicator review */}
-            <div className="rounded-xl border border-gray-100 bg-[#F8FAFB] p-4 sm:p-5">
+            <div className="min-w-0 rounded-xl border border-gray-200 bg-gray-50 p-3 sm:p-5">
                 <h2 className="text-base font-semibold text-[#0B3C5D]">
                 Indicator Review
                 </h2>
 
-                <p className="mt-1 text-sm text-gray-500">
+                <p className="min-w-0 wrap-break-word font-medium text-gray-900">
                 Review the indicators identified in the uploaded dataset.
                 </p>
 

@@ -567,7 +567,7 @@ function SuperAdminApprovals() {
                     {totalPendingDatasets.toLocaleString("en-NG")} pending dataset submission(s) found.
                 </p>
 
-                <div className="overflow-x-auto">
+                <div className="max-w-full overflow-x-auto overscroll-x-contain">
                     <table className="w-full min-w-300 table-fixed text-left">
                     <thead className="bg-gray-50">
                         <tr>
@@ -784,7 +784,7 @@ function SuperAdminApprovals() {
                         </span>
                     </div>
 
-                    <div className="overflow-x-auto">
+                    <div className="max-w-full overflow-x-auto overscroll-x-contain">
                         <table className="w-full min-w-300 table-fixed text-left">
                             <thead className="bg-gray-50">
                                 <tr>

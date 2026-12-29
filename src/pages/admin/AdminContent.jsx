@@ -477,11 +477,11 @@ function AdminContent() {
     }, []);
 
   return (
-    <div className="space-y-6">
+    <div className="min-w-0 space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-[#0B3C5D]">
+          <h1 className="text-2xl font-bold text-[#0B3C5D] sm:text-3xl">
             Content Upload
           </h1>
 
@@ -494,7 +494,7 @@ function AdminContent() {
         <button
           type="button"
           onClick={() => setShowUploadForm(true)}
-          className="rounded-full bg-[#1F7A3F] px-5 py-3 text-sm font-medium text-white transition hover:bg-[#176333]"
+          className="w-full rounded-full bg-[#1F7A3F] px-5 py-3 text-sm font-medium text-white transition hover:bg-[#176333] sm:w-auto"
         >
           +Add New Upload
         </button>
@@ -502,8 +502,8 @@ function AdminContent() {
 
       {/* Content Library */}
       {!showUploadForm && !editingItem && (
-        <section className="overflow-hidden rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
-          <h2 className="mb-5 text-xl font-bold text-gray-900">
+        <section className="min-w-0 overflow-hidden rounded-2xl border border-gray-200 bg-white p-3 shadow-sm sm:p-4">
+          <h2 className="mb-5 text-lg font-bold text-gray-900 sm:text-xl">
             Content library
           </h2>
 
@@ -596,7 +596,7 @@ function AdminContent() {
 
       {/* Upload Form */}
       {showUploadForm && !editingItem && (
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-6">
             <button
             onClick={() => setShowUploadForm(false)}
             className="text-sm text-gray-600 hover:text-gray-900"
@@ -821,7 +821,7 @@ function AdminContent() {
                     <button
                         type="button"
                         onClick={() => setShowUploadForm(false)}
-                        className="rounded-lg border border-gray-300 px-5 py-3 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
+                        className="rounded-lg border border-gray-300 px-5 py-3 text-sm font-medium text-gray-700 transition hover:bg-gray-50 w-full sm:w-auto"
                     >
                         Cancel
                     </button>
@@ -829,7 +829,7 @@ function AdminContent() {
                     <button
                         type="submit"
                         disabled={uploading}
-                        className="rounded-lg bg-green-700 px-5 py-3 text-sm font-medium text-white transition hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-60"
+                        className="rounded-lg w-full sm:w-auto bg-green-700 px-5 py-3 text-sm font-medium text-white transition hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-60"
                         >
                         {uploading ? "Publishing..." : "Publish Content"}
                     </button>
@@ -839,9 +839,9 @@ function AdminContent() {
        )}
 
         {editingItem && (
-            <div className="space-y-6">
+            <div className="min-w-0 space-y-6">
                 <div>
-                    <h2 className="text-xl font-semibold text-gray-900">
+                    <h2 className="text-lg font-bold text-gray-900 sm:text-xl">
                         Edit Content
                     </h2>
 
@@ -1053,7 +1053,7 @@ function AdminContent() {
                             type="button"
                             onClick={() => setEditingItem(null)}
                             disabled={savingEdit}
-                            className="rounded-lg border border-gray-300 px-5 py-3 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
+                            className="rounded-lg border w-full sm:w-auto border-gray-300 px-5 py-3 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
                         >
                             Cancel
                         </button>
@@ -1061,7 +1061,7 @@ function AdminContent() {
                         <button
                             type="submit"
                             disabled={savingEdit}
-                            className="rounded-lg bg-green-700 px-5 py-3 text-sm font-medium text-white transition hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-60"
+                            className="rounded-lg bg-green-700 px-5 py-3 text-sm font-medium text-white transition hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-60 w-full sm:w-auto"
                         >
                             {savingEdit ? "Saving Changes..." : "Save Changes"}
                         </button>

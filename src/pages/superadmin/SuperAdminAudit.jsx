@@ -167,7 +167,7 @@ function SuperAdminAudit() {
           type="button"
           onClick={handleExportAuditLog}
           disabled={exporting}
-          className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#1F7A3F] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[#176332] disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#1F7A3F] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[#176332] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
         >
           {exporting ? "Exporting..." : "Export CSV"}
         </button>
@@ -344,7 +344,7 @@ function SuperAdminAudit() {
       {/* Audit table */}
       {!loading && !error && auditLogs.length > 0 && (
         <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">
-          <div className="overflow-x-auto">
+          <div className="max-w-full overflow-x-auto overscroll-x-contain">
             <table className="w-full min-w-275 text-left text-sm">
               <thead className="border-b border-gray-200 bg-gray-50/80">
                 <tr>
@@ -494,13 +494,13 @@ function SuperAdminAudit() {
               {Math.min(offset + auditLogs.length, total)} of {total} records
             </p>
 
-            <div className="flex items-center gap-2">
+            <div className="flex w-full items-center gap-2 sm:w-auto">
               <button
                 onClick={() =>
                   setOffset((current) => Math.max(current - limit, 0))
                 }
                 disabled={offset === 0 || loading}
-                className="rounded-lg border border-gray-200 px-4 py-2 text-sm font-medium text-gray-600 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+               className="flex-1 rounded-lg border border-gray-200 px-4 py-2 text-sm font-medium text-gray-600 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40 sm:flex-none"
               >
                 Previous
               </button>
@@ -508,7 +508,7 @@ function SuperAdminAudit() {
               <button
                 onClick={() => setOffset((current) => current + limit)}
                 disabled={offset + limit >= total || loading}
-                className="rounded-lg border border-gray-200 px-4 py-2 text-sm font-medium text-gray-600 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+                className="flex-1 rounded-lg border border-gray-200 px-4 py-2 text-sm font-medium text-gray-600 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40 sm:flex-none"
               >
                 Next
               </button>
@@ -519,7 +519,7 @@ function SuperAdminAudit() {
 
       {/* Loading state */}
       {loading && (
-        <div className="rounded-xl border border-gray-200 bg-white p-8 text-center">
+        <div className="rounded-xl border border-gray-200 bg-white p-5 text-center sm:p-8">
           <p className="text-sm text-gray-500">
             Loading audit activity...
           </p>
@@ -535,7 +535,7 @@ function SuperAdminAudit() {
 
       {/* Empty state */}
       {!loading && !error && auditLogs.length === 0 && (
-        <div className="rounded-xl border border-gray-200 bg-white p-8 text-center">
+        <div className="rounded-xl border border-gray-200 bg-white p-5 text-center sm:p-8">
           <p className="text-sm text-gray-500">
             No audit activity found.
           </p>

@@ -112,7 +112,7 @@ function getPollStateKey(pollId, isLoggedIn, user) {
   return null;
 }
 
-function OpinionPoll() {
+function OpinionPoll({ pollId }) {
   const motionSettings = useMotionSettings();
   const shouldReduceMotion = useReducedMotion();
   const { isLoggedIn, user } = useAuth();
@@ -168,50 +168,64 @@ function OpinionPoll() {
       try {
         setLoading(true);
         setError("");
+        setSuccess("");
+        setPoll(null);
+        setSelectedOption("");
+        setSelectedState("");
+        setIsStateLocked(false);
+        setIsExpired(false);
+        setCaptchaToken("");
 
         const guestHeaders = !isLoggedIn
           ? { "X-Guest-Token": getGuestToken() }
           : {};
 
-        const response = await apiRequest("/polls", {
-          headers: guestHeaders,
-        });
 
-        const polls = Array.isArray(response?.items)
-          ? response.items
-          : [];
+        let selectedPollId = pollId;
 
-        if (!polls.length) {
-          if (isMounted) {
-            setPoll(null);
+        // If no poll ID was supplied, use the existing homepage selection logic.
+        if (!selectedPollId) {
+          const response = await apiRequest("/polls", {
+            headers: guestHeaders,
+          });
+
+          const polls = Array.isArray(response?.items)
+            ? response.items
+            : [];
+
+          if (!polls.length) {
+            if (isMounted) {
+              setPoll(null);
+            }
+            return;
           }
-          return;
+
+          const sortedPolls = [...polls].sort(
+            (a, b) =>
+              new Date(b.created_at || 0) -
+              new Date(a.created_at || 0)
+          );
+
+          const activePoll = sortedPolls.find(
+            (item) =>
+              item.status === "open" &&
+              (!item.closes_at ||
+                new Date(item.closes_at).getTime() > Date.now())
+          );
+
+          const selectedPoll = activePoll || sortedPolls[0];
+          selectedPollId = selectedPoll.id;
         }
 
-        // Prefer an open poll.
-        // If there is no open poll, display the latest available poll.
-        const sortedPolls = [...polls].sort(
-          (a, b) =>
-            new Date(b.created_at || 0) -
-            new Date(a.created_at || 0)
-        );
-
-        const activePoll = sortedPolls.find(
-          (item) =>
-            item.status === "open" &&
-            (!item.closes_at ||
-              new Date(item.closes_at).getTime() > Date.now())
-        );
-
-        const selectedPoll = activePoll || sortedPolls[0];
-
-        // Fetch full poll details, including options and results.
+        // Fetch the exact poll, whether selected from the homepage
+        // or supplied through the notification URL.
         const pollDetails = await apiRequest(
-          `/polls/${selectedPoll.id}`,
+          `/polls/${selectedPollId}`,
           {
             headers: guestHeaders,
           }
         );
+
 
         if (isMounted) {
           const closingTime = pollDetails.closes_at
@@ -258,9 +272,9 @@ function OpinionPoll() {
     return () => {
       isMounted = false;
     };
-  }, [isLoggedIn, user?.id]);
+  }, [isLoggedIn, user?.id, pollId]);
 
-  
+
   // Submit a vote.
   async function handleSubmit(event) {
     event.preventDefault();
@@ -326,7 +340,7 @@ function OpinionPoll() {
         if (stateKey) {
           localStorage.setItem(stateKey, selectedState);
           setIsStateLocked(true);
-          
+
         }
       }
 
@@ -580,7 +594,7 @@ function OpinionPoll() {
                   </div>
               )}
 
-              
+
               {/* Voting access */}
               {isPollOpen && !hasVoted && (
                 isLoggedIn ? (
@@ -634,7 +648,7 @@ function OpinionPoll() {
               )}
 
 
-              
+
               {/* Already voted */}
               {hasVoted && isPollOpen && (
                 <div className="mt-5">
@@ -667,7 +681,7 @@ function OpinionPoll() {
                 </motion.p>
               )}
 
-              
+
               {/* Poll results */}
               {showResults && (
                 <div className="mt-8 border-t border-white/10 pt-6">

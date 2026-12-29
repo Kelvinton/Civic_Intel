@@ -445,7 +445,7 @@ function AdminDatasetPreview() {
   return (
     <div>
       {/* Workflow steps */}
-      <div className="mb-6 overflow-x-auto rounded-xl border border-gray-100 bg-white p-4 shadow-sm sm:mb-8 sm:p-5">
+      <div className="mb-6 w-full overflow-x-auto overscroll-x-contain rounded-xl border border-gray-100 bg-white p-3 shadow-sm sm:mb-8 sm:p-5">
         <div className="flex min-w-162.5 items-center justify-between">
           {["Upload", "Metadata", "Preview", "Verification", "Q/A", "Publish"].map(
             (step, index) => (
@@ -485,7 +485,7 @@ function AdminDatasetPreview() {
         <h1 className="text-2xl sm:text-3xl font-bold text-[#0B3C5D]">
           Preview
         </h1>
-        <p className="mt-2 text-sm text-gray-500">
+        <p className="mt-2 text-xs leading-relaxed text-gray-500 sm:text-sm">
           Parsed rows before verification. Raw file remains preserved
           regardless of edits here.
         </p>
@@ -493,12 +493,12 @@ function AdminDatasetPreview() {
 
       
       {/* Column Decisions */}
-      <div className="mb-6 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:p-6">
+      <div className="mb-6 min-w-0 rounded-2xl border border-gray-100 bg-white p-3 shadow-sm sm:p-6">
         <div className="mb-5">
           <h2 className="text-lg font-semibold text-[#0B3C5D]">
             Column Decisions
           </h2>
-          <p className="mt-1 text-sm text-gray-500">
+          <p className="mt-1 text-xs leading-relaxed text-gray-500 sm:text-sm">
             Review indicators that the backend could not automatically match.
             Choose how CivicIntel should handle each column.
           </p>
@@ -526,7 +526,7 @@ function AdminDatasetPreview() {
               return (
                 <div
                   key={`${column.header}-${index}`}
-                  className="rounded-xl border border-gray-200 p-4"
+                  className="min-w-0 rounded-xl border border-gray-200 p-3 sm:p-4"
                 >
                   <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                     <div>
@@ -565,7 +565,7 @@ function AdminDatasetPreview() {
 
 
                   {decision?.action === "create" && (
-                    <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div className="mt-5 grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
                       <div>
                         <label className="mb-2 block text-xs font-semibold text-gray-600">
                           Indicator Name
@@ -710,12 +710,12 @@ function AdminDatasetPreview() {
 
 
       {/* Indicator matching */}
-      <div className="mb-6 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:p-6">
+      <div className="mb-6 min-w-0 rounded-2xl border border-gray-100 bg-white p-3 shadow-sm sm:p-6">
         <div className="mb-5">
           <h2 className="text-lg font-semibold text-[#0B3C5D]">
             Indicator Matching
           </h2>
-          <p className="mt-1 text-sm text-gray-500">
+          <p className="mt-1 text-xs leading-relaxed text-gray-500 sm:text-sm">
             Check how the indicators in your dataset compare with CivicIntel's
             approved indicator catalogue.
           </p>
@@ -785,7 +785,7 @@ function AdminDatasetPreview() {
             No preview rows available.
           </p>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="w-full overflow-x-auto overscroll-x-contain">
             <table className="w-full min-w-137.5 text-sm">
               <thead>
                 <tr className="border-b border-gray-300 text-left text-gray-500">
@@ -831,7 +831,7 @@ function AdminDatasetPreview() {
           href={fileUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-5 flex flex-wrap items-center gap-3 rounded-xl border border-green-100 bg-green-50 p-3 transition hover:border-[#1F7A3F] hover:bg-green-100 sm:flex-nowrap sm:p-4"
+          className="mt-5 flex min-w-0 flex-wrap items-center gap-3 rounded-xl border border-green-100 bg-green-50 p-3 transition hover:border-[#1F7A3F] hover:bg-green-100 sm:flex-nowrap sm:p-4"
           title="Click to open the uploaded file"
         >
           <FileSpreadsheet className="h-9 w-9 shrink-0 text-[#1F7A3F]" />
@@ -883,7 +883,7 @@ function AdminDatasetPreview() {
             indicatorLoading
           }
           onClick={handleContinue}
-          className="flex items-center gap-2 rounded-full bg-[#1F7A3F] px-6 sm:px-8 py-3 text-sm font-semibold text-white transition hover:bg-[#176332] disabled:cursor-not-allowed disabled:opacity-40"
+          className="flex w-full items-center justify-center gap-2 rounded-full bg-[#1F7A3F] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#176332] disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto sm:px-8"
         >
           Continue
           <ArrowRight size={16} />
@@ -897,7 +897,7 @@ function AdminDatasetPreview() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="modal-title"
-            className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl"
+            className="w-full max-w-md rounded-2xl bg-white p-4 shadow-2xl sm:p-6"
           >
             <h2
               id="modal-title"

@@ -1,7 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { NavLink, Link, useLocation} from "react-router-dom";
+import { NavLink, Link, useLocation, useNavigate } from "react-router-dom";
 
 
 import { useAuth } from "../../context/AuthContext.jsx";
@@ -18,10 +18,42 @@ const navLinks = [
   { label: "Sources and Methods", to: "/sources-and-methods" },
 ];
 
+
+function getNotificationDestination(notification) {
+  const link = notification.link?.trim();
+
+  // Only allow internal CivicIntel routes.
+  if (!link || !link.startsWith("/") || link.startsWith("//")) {
+    return null;
+  }
+
+  if (notification.kind === "data_updates") {
+    const indicator = new URLSearchParams(
+      link.split("?")[1] || ""
+    ).get("indicator");
+
+    return {
+      to: "/",
+      state: {
+        notificationIndicator: indicator,
+        scrollToCompare: true,
+      },
+    };
+  }
+
+  // Poll and other notifications use the exact backend destination.
+  return {
+    to: link,
+  };
+}
+
+
 function Navbar() {
   const { isLoggedIn, logout, user } = useAuth();
   const location = useLocation();
-  const shouldReduceMotion = useReducedMotion();        
+  const navigate = useNavigate();
+
+  const shouldReduceMotion = useReducedMotion();
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
@@ -56,13 +88,15 @@ function Navbar() {
     try {
       const data = await apiRequest(
         "/notifications?limit=20&offset=0"
-    );
+      );
 
-    setNotificationError("");
+      setNotificationError("");
 
       setNotifications(
         Array.isArray(data?.items) ? data.items : []
       );
+
+
 
       setUnreadCount(
         Number(data?.unread_count) || 0
@@ -101,6 +135,24 @@ function Navbar() {
         error.message || "Unable to mark notification as read."
       );
     }
+  }
+
+  async function handleNotificationItemClick(notification) {
+    const destination = getNotificationDestination(notification);
+
+    if (!destination) {
+      return;
+    }
+
+    if (!notification.read) {
+      await markNotificationAsRead(notification.id);
+    }
+
+    setNotificationsOpen(false);
+
+    navigate(destination.to, {
+      state: destination.state,
+    });
   }
 
   async function markAllNotificationsAsRead() {
@@ -167,7 +219,7 @@ function Navbar() {
           aria-label="Main navigation"
           className="hidden flex-1 items-center justify-center lg:flex"
         >
-          
+
           <ul className="flex items-center gap-5 xl:gap-8">
             {navLinks.map((link) => (
               <li key={link.to}>
@@ -285,11 +337,7 @@ function Navbar() {
                       notifications.map((notification) => (
                         <div
                           key={notification.id}
-                          onClick={() => {
-                            if (!notification.read) {
-                              markNotificationAsRead(notification.id);
-                            }
-                          }}
+                          onClick={() => handleNotificationItemClick(notification)}
                           className={`border-b border-gray-100 px-4 py-3 last:border-b-0 ${
                             notification.read ? "bg-white" : "bg-blue-50/60"
                           } ${
@@ -513,7 +561,7 @@ function Navbar() {
             "
           >
             <nav aria-label="Mobile navigation">
-              
+
               <ul className="flex flex-col items-center gap-2">
                 {navLinks.map((link) => (
                   <li key={link.to} className="w-full">

@@ -259,20 +259,20 @@ function AdminDashboard() {
       {!loading && !error && (
         <div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:gap-6 xl:grid-cols-4">
-            <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
+            <div className="flex flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
               <div className="min-h-16.25 p-4 sm:p-5">
                 <p className="text-sm font-medium text-[#0B3C5D]">
                   Total Published Datasets
                 </p>
               </div>
 
-              <div className="flex min-h-23.75 items-center justify-between bg-[#0B3C5D] p-4 sm:p-5">
+              <div className="flex min-h-23.75 flex-1 items-center justify-between bg-[#0B3C5D] p-4 sm:p-5">
                 <div>
-                  <h2 className="text-2xl font-bold text-white">
+                  <h2 className="text-xl font-bold text-white sm:text-2xl">
                     {stats.publishedDatasets.toLocaleString()}
                   </h2>
 
-                  <p className="mt-1 text-xs text-white/70">
+                  <p className="mt-1 text-[11px] leading-relaxed text-white/70 sm:text-xs">
                     Currently live on the website
                   </p>
                 </div>
@@ -283,20 +283,20 @@ function AdminDashboard() {
               </div>
             </div>
 
-            <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
+            <div className="flex flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
               <div className="min-h-16.25 p-4 sm:p-5">
                 <p className="text-sm font-medium text-[#0B3C5D]">
                   Data Conflicts
                 </p>
               </div>
 
-              <div className="flex min-h-23.75 items-center justify-between bg-[#0B3C5D] p-4 sm:p-5">
+              <div className="flex min-h-23.75 flex-1 items-center justify-between bg-[#0B3C5D] p-4 sm:p-5">
                 <div>
-                  <h2 className="text-2xl font-bold text-white">
+                  <h2 className="text-xl font-bold text-white sm:text-2xl">
                     {stats.pendingQA.toLocaleString()}
                   </h2>
 
-                  <p className="mt-1 text-xs text-white/70">
+                  <p className="mt-1 text-[11px] leading-relaxed text-white/70 sm:text-xs">
                     Reported conflicts across retrieved datasets
                   </p>
                 </div>
@@ -307,20 +307,20 @@ function AdminDashboard() {
               </div>
             </div>
 
-            <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
+            <div className="flex flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
               <div className="min-h-16.25 p-4 sm:p-5">
                 <p className="text-sm font-medium text-[#0B3C5D]">
                   Total Datasets
                 </p>
               </div>
 
-              <div className="flex min-h-23.75 items-center justify-between bg-[#0B3C5D] p-4 sm:p-5">
+              <div className="flex min-h-23.75 flex-1 items-center justify-between bg-[#0B3C5D] p-4 sm:p-5">
                 <div>
-                  <h2 className="text-2xl font-bold text-white">
+                  <h2 className="text-xl font-bold text-white sm:text-2xl">
                     {stats.totalDatasets.toLocaleString()}
                   </h2>
 
-                  <p className="mt-1 text-xs text-white/70">
+                  <p className="mt-1 text-[11px] leading-relaxed text-white/70 sm:text-xs">
                     Submitted to the platform
                   </p>
                 </div>
@@ -331,20 +331,20 @@ function AdminDashboard() {
               </div>
             </div>
 
-            <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
+            <div className="flex flex-col overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
               <div className="min-h-16.25 p-4 sm:p-5">
                 <p className="text-sm font-medium text-[#0B3C5D]">
                   Pending Publications
                 </p>
               </div>
 
-              <div className="flex min-h-23.75 items-center justify-between bg-[#0B3C5D] p-4 sm:p-5">
+              <div className="flex min-h-23.75 flex-1 items-center justify-between bg-[#0B3C5D] p-4 sm:p-5">
                 <div>
-                  <h2 className="text-2xl font-bold text-white">
+                  <h2 className="text-xl font-bold text-white sm:text-2xl">
                     {stats.pendingPublications.toLocaleString()}
                   </h2>
 
-                  <p className="mt-1 text-xs text-white/70">
+                  <p className="mt-1 text-[11px] leading-relaxed text-white/70 sm:text-xs">
                     Awaiting publication
                   </p>
                 </div>
@@ -373,7 +373,7 @@ function AdminDashboard() {
                     </div>
                   </div>
 
-                  <div className="overflow-x-auto w-full">
+                  <div className="w-full overflow-x-auto overscroll-x-contain">
                     {stats.recentDatasets.length === 0 ? (
                       <p className="text-sm text-gray-500">
                         No datasets available.
@@ -395,7 +395,7 @@ function AdminDashboard() {
                               key={dataset.id}
                               className="border-b border-gray-100 last:border-0"
                             >
-                              <td className="px-3 py-2 text-xs leading-5 font-medium text-gray-800">
+                              <td className="max-w-45 truncate px-3 py-2 text-xs leading-5 font-medium text-gray-800">
                                 {dataset.title}
                               </td>
 
@@ -409,7 +409,7 @@ function AdminDashboard() {
                                 </span>
                               </td>
 
-                              <td className="px-3 py-2 text-xs leading-5 text-gray-500">
+                              <td className="whitespace-nowrap px-3 py-2 text-xs leading-5 text-gray-500">
                                 {dataset.created_at
                                   ? new Date(dataset.created_at).toLocaleDateString()
                                   : "Unknown"}
@@ -567,7 +567,7 @@ function AdminDashboard() {
                     </p>
                   </div>
                 ) : (
-                  <div className="overflow-x-auto">
+                  <div className="w-full overflow-x-auto overscroll-x-contain">
                     <table className="min-w-120 w-full text-left">
                       <thead>
                         <tr className="border-b border-gray-100 text-xs uppercase text-gray-400 ">
@@ -583,14 +583,14 @@ function AdminDashboard() {
                             key={dataset.id}
                             className="border-b border-gray-100 last:border-0"
                           >
-                            <td className="px-3 py-2 text-xs leading-5 font-medium text-gray-800">
+                            <td className="max-w-45 truncate px-3 py-2 text-xs leading-5 font-medium text-gray-800">
                               {dataset.title}
                             </td>
                             <td className="px-3 py-2 text-xs font-semibold text-red-600 text-center">
                               {dataset.conflict_count}
                             </td>
 
-                            <td className="px-3 py-2 text-xs leading-5 text-gray-500 text-center">
+                            <td className="whitespace-nowrap px-3 py-2 text-xs leading-5 text-gray-500 text-center">
                               {dataset.updated_at
                                 ? new Date(dataset.updated_at).toLocaleDateString()
                                 : "Unknown"}
@@ -700,7 +700,7 @@ function AdminDashboard() {
                     const maximum = Math.max(...items.map((item) => item.value), 1);
 
                     return (
-                      <div className="flex h-48 items-end justify-around gap-3 border-b border-gray-200 px-2 sm:gap-5">
+                      <div className="flex h-48 items-end justify-around gap-2 border-b border-gray-200 px-1 sm:gap-5 sm:px-2">
                         {items.map((item) => (
                           <div
                             key={item.label}
