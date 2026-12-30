@@ -20,6 +20,7 @@ const Governance = lazy(() => import("./pages/Governance.jsx"));
 const States = lazy(() => import("./pages/States.jsx"));
 const StateDetails = lazy(() => import("./pages/StatesDetail.jsx"));
 const AuthPage = lazy(() => import("./pages/AuthPage.jsx"));
+const AdminInviteSignup = lazy( () => import("./pages/AdminInviteSignup.jsx"));
 const VerifyEmail = lazy(() => import("./pages/VerifyEmail.jsx"));
 const Explore = lazy(() => import("./pages/Explore.jsx"));
 const CompareResults = lazy(() => import("./pages/CompareResults.jsx"));
@@ -166,7 +167,7 @@ function RootRedirect() {
 }
 
 function AppContent() {
-  const { isLoggedIn, login, signup, logout } = useAuth();
+  const { isLoggedIn, login, signup, adminSignup, logout } = useAuth();
   const location = useLocation();
 
   const previousPath = useRef(location.pathname);
@@ -220,18 +221,17 @@ function AppContent() {
         <Route
           path="/signup"
           element={
-            <AuthPage
-              mode="signup"
-              isLoggedIn={isLoggedIn}
-              onLogin={login}
-              onSignup={signup}
-            />
+            <AuthPage mode="signup" isLoggedIn={isLoggedIn} onLogin={login} onSignup={signup} />
           }
         />
 
         <Route
           path="/verify-email"
           element={<VerifyEmail />}
+        />
+        <Route
+          path="/admin-invite"
+          element={<AdminInviteSignup onAdminSignup={adminSignup} />}
         />
 
         <Route

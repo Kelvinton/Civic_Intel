@@ -214,6 +214,25 @@ export function AuthProvider({ children }) {
   }, []);
 
 
+  // ADMIN / SUPER ADMIN SIGNUP
+  const adminSignup = useCallback(async (formData) => {
+    const payload = {
+      invite_token: String(formData.inviteToken || "").trim(),
+      name: String(formData.name || "").trim(),
+      email: normalizeEmail(formData.email),
+      phone_number: String(formData.phoneNumber || "").trim(),
+      password: formData.password,
+      confirm_password: formData.confirmPassword,
+    };
+
+    return apiRequest("/auth/admin/signup", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  }, []);
+
+
+
   // VERIFY EMAIL
   const verifyEmail = useCallback(async (email, otp) => {
     return apiRequest("/auth/verify-email", {
@@ -258,11 +277,14 @@ export function AuthProvider({ children }) {
     loading,
     login,
     signup,
+    adminSignup,
     verifyEmail,
     resendVerification,
     logout,
     refreshUser,
   };
+
+  
 
   return (
     <AuthContext.Provider value={value}>

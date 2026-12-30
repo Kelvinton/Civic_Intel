@@ -105,6 +105,14 @@ function SuperAdminUsers() {
         setAnalyticsLoading(false);
       }
     }, []);
+    
+    useEffect(() => {
+      const timer = setTimeout(() => {
+        fetchAnalyticsUsers();
+      }, 0);
+
+      return () => clearTimeout(timer);
+    }, [fetchAnalyticsUsers]);
 
 
     const activeUsers = analyticsUsers.filter((user) => user.is_active).length;
