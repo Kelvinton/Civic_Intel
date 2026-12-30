@@ -1,0 +1,1 @@
+import{t as e}from"./jsx-runtime-C3cWAN_r.js";import{I as t}from"./index-DrDzT2kR.js";import{t as n}from"./OpinionPoll-C5JIq5k8.js";var r=e();function i(){let{pollId:e}=t();return(0,r.jsx)(`div`,{className:`pt-19`,children:(0,r.jsx)(n,{pollId:e})})}export{i as default};
