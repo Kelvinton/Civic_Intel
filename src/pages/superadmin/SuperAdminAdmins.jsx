@@ -342,53 +342,82 @@ function SuperAdminAdmins() {
                 </p>
                 )}
 
+                
                 {inviteResult && (
-                <div className="mt-5 rounded-lg border border-green-200 bg-green-50 p-5">
-                    <h3 className="font-semibold text-green-800">
-                    Invitation created successfully!
-                    </h3>
+                    <div className="mt-5 rounded-lg border border-green-200 bg-green-50 p-5">
+                        <div className="flex items-center gap-2">
+                            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-green-100 text-sm font-bold text-green-700">
+                                ✓
+                            </span>
 
-                    <p className="mt-2 text-sm text-green-700">
-                        An invitation has been created for {inviteResult.email}.
-                        The recipient must use the invitation token to complete registration
-                        through the administrator signup page.
-                    </p>
+                            <h3 className="font-semibold text-green-800">
+                                Invitation email sent successfully!
+                            </h3>
+                        </div>
 
-                    <div className="mt-4">
-                    <p className="text-xs font-medium uppercase tracking-wide text-gray-500">
-                        Invitation Token
-                    </p>
+                        <div className="mt-4 space-y-2 text-sm text-green-800">
+                            <p>
+                                <span className="font-medium">Recipient:</span>{" "}
+                                {inviteResult.email}
+                            </p>
 
-                    <p className="mt-2 break-all rounded-lg bg-white p-3 font-mono text-sm text-gray-800">
-                        {inviteResult.invite_token}
-                    </p>
+                            <p>
+                                <span className="font-medium">Assigned role:</span>{" "}
+                                {inviteResult.role === "super_admin"
+                                    ? "Super Administrator"
+                                    : "Administrator"}
+                            </p>
 
-                    <button
-                    type="button"
-                    onClick={async () => {
-                        try {
-                        await navigator.clipboard.writeText(inviteResult.invite_token);
-                        setTokenCopied(true);
-                        } catch {
-                        setInviteError("Unable to copy the invitation token.");
-                        }
-                    }}
-                    className="mt-3 rounded-lg border border-green-300 px-4 py-2 text-sm font-medium text-green-800 transition hover:bg-green-100"
-                    >
-                    {tokenCopied ? "Copied!" : "Copy Invitation Token"}
-                    </button>
+                            <p>
+                                <span className="font-medium">Expires:</span>{" "}
+                                {new Date(inviteResult.expires_at).toLocaleString("en-NG")}
+                            </p>
+                        </div>
 
-                    <p className="mt-3 text-xs leading-5 text-amber-700">
-                        Keep this token private and share it only with the intended recipient.
-                        It is displayed here once, so make sure it is copied and delivered securely.
-                    </p>
+                        <div className="mt-5 border-t border-green-200 pt-4">
+                            <h4 className="text-sm font-semibold text-green-900">
+                                Didn't receive the email?
+                            </h4>
+
+                            <p className="mt-1 text-xs leading-5 text-green-800">
+                                You can use the backup invitation token below to share
+                                access securely with the intended recipient.
+                            </p>
+
+                            <div className="mt-3 rounded-lg border border-green-200 bg-white p-3">
+                                <p className="break-all font-mono text-sm text-gray-800">
+                                    {inviteResult.invite_token}
+                                </p>
+                            </div>
+
+                            <button
+                                type="button"
+                                onClick={async () => {
+                                    try {
+                                        await navigator.clipboard.writeText(
+                                            inviteResult.invite_token
+                                        );
+                                        setTokenCopied(true);
+                                    } catch {
+                                        setInviteError(
+                                            "Unable to copy the invitation token."
+                                        );
+                                    }
+                                }}
+                                className="mt-3 rounded-lg border border-green-300 px-4 py-2 text-sm font-medium text-green-800 transition hover:bg-green-100"
+                            >
+                                {tokenCopied ? "Copied!" : "Copy Backup Token"}
+                            </button>
+
+                            <p className="mt-3 text-xs leading-5 text-gray-500">
+                                Keep this token confidential. It is a backup
+                                registration credential and should only be shared
+                                with the intended recipient.
+                            </p>
+                        </div>
                     </div>
-
-                    <p className="mt-3 text-xs text-gray-600">
-                    Expires: {new Date(inviteResult.expires_at).toLocaleString("en-NG")}
-                    </p>
-                </div>
                 )}
+
 
                 <div className="mt-5 grid gap-5 sm:grid-cols-2">
                 <div>

@@ -281,24 +281,24 @@ function SuperAdminAnalytics() {
         <div className="rounded-xl border border-gray-200 bg-white p-8 shadow-sm">
 
           {error && analytics && (
-  <div className="mb-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3">
-    <p className="text-sm font-medium text-red-700">
-      Unable to refresh analytics. Showing previously loaded data.
-    </p>
-  </div>
-)}
-                <div className="flex flex-wrap items-center justify-between gap-3">
-  <h2 className="text-lg font-semibold text-[#0B3C5D]">
-    Platform Overview
-  </h2>
+            <div className="mb-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3">
+              <p className="text-sm font-medium text-red-700">
+                Unable to refresh analytics. Showing previously loaded data.
+              </p>
+            </div>
+          )}
+                          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-lg font-semibold text-[#0B3C5D]">
+              Platform Overview
+            </h2>
 
-  {loading && analytics && (
-    <span className="flex items-center gap-2 text-xs font-medium text-gray-500">
-      <span className="h-2 w-2 animate-pulse rounded-full bg-[#1F7A3F]" />
-      Updating analytics...
-    </span>
-  )}
-</div>
+            {loading && analytics && (
+              <span className="flex items-center gap-2 text-xs font-medium text-gray-500">
+                <span className="h-2 w-2 animate-pulse rounded-full bg-[#1F7A3F]" />
+                Updating analytics...
+              </span>
+            )}
+          </div>
 
                 {error && !analytics ? (
                   <p className="mt-4 text-sm text-red-500">
@@ -364,18 +364,18 @@ function SuperAdminAnalytics() {
                         </select>
                       </div>
                       <div className="flex flex-wrap items-center justify-between gap-3">
-  <h3 className="text-lg font-semibold text-[#0B3C5D]">
-    {selectedBucket === "day"
-      ? "Daily Activity"
-      : selectedBucket === "month"
-        ? "Monthly Activity"
-        : "Weekly Activity"}
-  </h3>
+                        <h3 className="text-lg font-semibold text-[#0B3C5D]">
+                          {selectedBucket === "day"
+                            ? "Daily Activity"
+                            : selectedBucket === "month"
+                              ? "Monthly Activity"
+                              : "Weekly Activity"}
+                        </h3>
 
-  <span className="rounded-full bg-[#0B3C5D]/5 px-3 py-1 text-xs font-semibold text-[#0B3C5D]">
-    {selectedBucket.toUpperCase()} VIEW
-  </span>
-</div>
+                        <span className="rounded-full bg-[#0B3C5D]/5 px-3 py-1 text-xs font-semibold text-[#0B3C5D]">
+                          {selectedBucket.toUpperCase()} VIEW
+                        </span>
+                      </div>
                       <p className="mt-1 text-sm text-gray-500">
                         Datasets ingested and published over time.
                       </p>
